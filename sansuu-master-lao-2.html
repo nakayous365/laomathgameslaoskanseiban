@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ເຈົ້າແຫ່ງຄະນິດສາດ (ຄົບທັງ 5 ບົດ)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@400;700;800;900&family=Noto+Sans+Lao:wght@400;600;700;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Lao', 'Fredoka', 'Zen Maru Gothic', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fce7f3 50%, #fef3c7 100%);
+            min-height: 100vh;
+        }
+        .bounce-hover { transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .bounce-hover:active { transform: scale(0.94); }
+        .bounce-hover:hover { transform: translateY(-3px) scale(1.02); }
+        @keyframes pop-in {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in { animation: pop-in 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes shake-horizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake-horizontal 0.35s ease-in-out; }
+        .btn-3d {
+            transition: all 0.12s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.18);
+        }
+        .tactile-card {
+            background: #ffffff;
+            border: 3px solid #1e293b;
+            box-shadow: 0 5px 0 #1e293b;
+            border-radius: 22px;
+        }
+        .tactile-btn {
+            border: 3px solid #1e293b;
+            box-shadow: 0 4px 0 #1e293b;
+            border-radius: 14px;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            cursor: pointer;
+        }
+        .tactile-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #1e293b;
+        }
+        .tactile-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .hissan-paper {
+            background-color: #fffef9;
+            background-image:
+                linear-gradient(to right, #e2e8f0 1.5px, transparent 1.5px),
+                linear-gradient(to bottom, #e2e8f0 1.5px, transparent 1.5px);
+            background-size: 46px 46px;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .pulse-target { animation: pulse-glow 1.3s infinite ease-in-out; }
+        @keyframes float-fly-left {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            60% { transform: translate(-110px, -25px) scale(1.15); opacity: 1; }
+            100% { transform: translate(-150px, -10px) scale(1); opacity: 0.9; }
+        }
+        .animate-carry-fly { animation: float-fly-left 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes float-fly-right {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            60% { transform: translate(110px, 15px) scale(1.15); opacity: 1; }
+            100% { transform: translate(150px, 5px) scale(1); opacity: 0.9; }
+        }
+        .animate-borrow-fly { animation: float-fly-right 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .cell-active {
+            background-color: #fef08a !important;
+            border: 3px solid #f59e0b !important;
+        }
+        .cell-done {
+            background-color: #dcfce7 !important;
+            border: 2.5px solid #16a34a !important;
+        }
+        .slot-active {
+            background-color: #fef08a !important;
+            border-color: #f59e0b !important;
+            transform: scale(1.06);
+        }
+        .slot-correct {
+            background-color: #bbf7d0 !important;
+            border-color: #16a34a !important;
+            color: #15803d !important;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- ================================================================= -->
+    <!-- TOP HEADER & ROADMAP                                              -->
+    <!-- ================================================================= -->
+    <header class="w-full bg-slate-900 text-white sticky top-0 z-50 shadow-lg border-b border-slate-700">
+        <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <button id="btn-nav-back" onclick="navigateBack()" class="hidden bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow transition items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>ກັບຄືນ</span>
+                </button>
+                <button id="btn-nav-home" onclick="navigateToHome()" class="hidden bg-white/15 hover:bg-white/25 text-white font-black text-xs sm:text-sm px-3 py-1.5 rounded-full border border-white/20 transition items-center gap-1.5">
+                    <i class="fa-solid fa-house text-amber-300"></i>
+                    <span class="hidden sm:inline">ໜ້າຫຼັກ</span>
+                </button>
+                <button id="brand-logo-btn" onclick="navigateToHome()" class="flex items-center gap-2 hover:opacity-90 transition">
+                    <span class="text-xl sm:text-2xl">🎓</span>
+                    <span class="font-black text-sm sm:text-lg tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-rose-300 via-amber-200 to-sky-300">
+                        ເຈົ້າແຫ່ງຄະນິດສາດ
+                    </span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-sound-toggle" onclick="toggleAudio()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1" title="ເປີດ/ປິດ ສຽງ">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-emerald-400"></i>
+                    <span class="hidden sm:inline">ສຽງ</span>
+                </button>
+                <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-full">
+                    <span class="text-[11px] sm:text-xs font-extrabold text-amber-300 whitespace-nowrap">ຄວາມຄືບໜ້າ</span>
+                    <div class="w-16 sm:w-24 bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                        <div id="global-progress-fill" class="bg-gradient-to-r from-emerald-400 to-amber-400 h-full w-0 transition-all duration-500"></div>
+                    </div>
+                    <span id="global-progress-percent" class="text-xs font-black text-white min-w-[34px] text-right">0%</span>
+                </div>
+                <button onclick="openAdminModal()" class="bg-rose-500/90 hover:bg-rose-500 text-white rounded-full shadow transition flex items-center justify-center w-8 h-8" title="ໂໝດຜູ້ດູແລລະບົບ">
+                    <i class="fa-solid fa-lock text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-slate-800/95 border-t border-slate-700/80">
+            <div class="max-w-6xl mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <nav id="roadmap-breadcrumbs" class="flex items-center flex-wrap gap-1.5 font-black"></nav>
+                <div id="roadmap-unit-pills" class="flex items-center flex-wrap gap-1.5"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- MAIN VIEWPORT CONTAINER                                           -->
+    <!-- ================================================================= -->
+    <main class="flex-1 w-full flex flex-col">
+
+        <!-- TIER 1: HOME SCREEN (単元えらび) -->
+        <section id="screen-tier-home" class="w-full max-w-5xl mx-auto p-4 sm:p-6 flex-1 flex flex-col justify-center space-y-5 animate-pop-in">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center gap-2 bg-amber-300 text-amber-950 px-4 py-1 rounded-full font-black text-xs sm:text-sm shadow-sm">
+                    🗺️ ແຜນທີ່ຜະຈົນໄພ: ເລືອກບົດຮຽນ ແລະ ສະສົມດາວ!
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-black text-slate-800 tracking-wide">
+                    ຈະທ້າທາຍບົດຮຽນໃດ?
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-600 font-bold">
+                    ສາມາດເລືອກຮຽນບົດໃດກ່ອນກໍໄດ້! ເບິ່ງຮູບພາບ ແລະ ພາບເຄື່ອນໄຫວເພື່ອໃຫ້ເຂົ້າໃຈງ່າຍຂຶ້ນ!
+                </p>
+            </div>
+
+            <!-- Player Name Input for Play Logging -->
+            <div class="bg-white/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 border-3 border-indigo-300 shadow-md max-w-md mx-auto w-full flex items-center justify-between gap-3">
+                <label for="player-name-input" class="text-xs sm:text-sm font-black text-indigo-950 whitespace-nowrap flex items-center gap-1.5">
+                    <span>👤</span>
+                    <span>ຊື່:</span>
+                </label>
+                <input type="text" id="player-name-input" maxlength="20" placeholder="ຊື່ (ຫຼື ເລກທີ)"
+                    oninput="updatePlayerName(this.value)"
+                    class="flex-1 bg-indigo-50/70 border-2 border-indigo-200 focus:border-indigo-500 focus:bg-white rounded-xl px-3 py-1.5 text-sm font-black text-slate-800 outline-none transition">
+            </div>
+
+            <div id="home-units-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+        </section>
+
+        <!-- TIER 2: UNIT SCREEN (ステージえらび) -->
+        <section id="screen-tier-unit" class="hidden w-full max-w-5xl mx-auto p-4 sm:p-6 flex-1 flex flex-col justify-center space-y-5 animate-pop-in">
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 border-4 border-indigo-200 shadow-lg space-y-2 text-center">
+                <span id="unit-screen-badge" class="inline-block bg-indigo-100 text-indigo-700 font-black text-xs px-3 py-1 rounded-full">単元 1</span>
+                <h1 id="unit-screen-title" class="text-2xl sm:text-3xl font-black text-slate-800"></h1>
+                <p id="unit-screen-desc" class="text-xs sm:text-sm font-bold text-slate-600"></p>
+            </div>
+
+            <div id="unit-stages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TIER 3: STAGE SCREEN (サブステージ / レベルえらび) -->
+        <section id="screen-tier-stage" class="hidden w-full max-w-4xl mx-auto p-4 sm:p-6 flex-1 flex flex-col justify-center space-y-5 animate-pop-in">
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 border-4 border-amber-300 shadow-lg space-y-2 text-center">
+                <div class="flex items-center justify-center gap-2">
+                    <span id="stage-screen-unit-badge" class="bg-slate-100 text-slate-700 font-black text-xs px-3 py-1 rounded-full">単元</span>
+                    <span id="stage-screen-stage-badge" class="bg-amber-100 text-amber-800 font-black text-xs px-3 py-1 rounded-full">ステージ</span>
+                </div>
+                <h1 id="stage-screen-title" class="text-2xl sm:text-3xl font-black text-slate-800"></h1>
+                <p id="stage-screen-desc" class="text-xs sm:text-sm font-bold text-slate-600"></p>
+            </div>
+
+            <div id="stage-levels-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TIER 4: PLAY SCREEN (全5単元・演習エリア) -->
+        <section id="screen-tier-play" class="hidden w-full flex-1 flex flex-col">
+
+            <!-- ========================================================= -->
+            <!-- MODULE 1: 単元1 さくらんぼ計算（斜め楕ຮູບວົງມົນ10まとまり＆色同期）  -->
+            <!-- ========================================================= -->
+            <div id="play-module-1" class="hidden w-full max-w-4xl mx-auto px-3 sm:px-4 py-3 flex-1 flex-col justify-between gap-3">
+                <!-- Top Bar -->
+                <div class="flex flex-wrap items-center justify-between bg-white/95 px-4 py-2.5 rounded-2xl shadow border-2 border-rose-200 gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="m1-mode-pill" class="bg-rose-500 text-white text-xs font-black px-3 py-1 rounded-full">ການບວກມີຈື່</span>
+                        <span id="m1-level-pill" class="bg-amber-100 text-amber-800 text-xs font-black px-2.5 py-1 rounded-full">ທ້າທາຍ 10 ຂໍ້</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-24 sm:w-36 bg-slate-100 h-3.5 rounded-full overflow-hidden border border-slate-200">
+                            <div id="m1-progress-bar-fill" class="bg-gradient-to-r from-rose-400 to-amber-400 h-full w-0 transition-all duration-500"></div>
+                        </div>
+                        <span id="m1-score-count" class="font-black text-slate-700 text-xs sm:text-sm">ຂໍ້ທີ 1 / 10</span>
+                        <button onclick="m1ShowHint()" class="bg-amber-300 hover:bg-amber-400 text-amber-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-sm flex items-center gap-1">
+                            💡 ຄຳໃບ້
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visual Ball Diagram (100% Unified Balls & Ten-Frame with Color Sync) -->
+                <div class="w-full bg-white/95 rounded-3xl p-4 border-3 border-emerald-200 shadow-sm flex flex-col items-center justify-center min-h-[155px]">
+                    <div id="m1-visual-caption" class="text-xs sm:text-sm font-black text-emerald-900 mb-2 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                        ລອງເບິ່ງຈຳນວນໝາກບານ!
+                    </div>
+                    <div id="m1-visual-balls-container" class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 w-full"></div>
+                </div>
+
+                <!-- Sakuranbo Equation Workspace -->
+                <div class="w-full bg-white rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-rose-200 relative flex flex-col items-center justify-center">
+                    <!-- Step Indicators -->
+                    <div class="flex items-center justify-center gap-2 mb-3">
+                        <span id="m1-step-badge-1" class="px-3 py-1 rounded-full bg-rose-500 text-white font-black text-xs shadow">ຂັ້ນຕອນ 1: ແຍກຕົວເລກແບບໝາກເຊີຣີ</span>
+                        <span class="text-slate-300 font-black">▶</span>
+                        <span id="m1-step-badge-2" class="px-3 py-1 rounded-full bg-slate-200 text-slate-500 font-black text-xs">ຂັ້ນຕອນ 2: ສ້າງໃຫ້ຄົບ 10 ແລ້ວຕອບ</span>
+                    </div>
+
+                    <!-- Equation Area with Diagonal SVG Oval Grouping ONLY Left Operand + Left Cherry Circle -->
+                    <div id="m1-equation-wrapper" class="relative flex flex-col items-center my-1">
+                        <!-- Addition Layout: Precision SVG Coordinate System -->
+                        <div id="m1-add-diagram" class="hidden flex-col items-center w-full">
+                            <div class="relative w-[330px] sm:w-[380px] h-[195px] mx-auto select-none">
+                                <!-- SVG Layer for Diagonal Oval Grouping & Cherry Branches -->
+                                <svg class="absolute inset-0 w-full h-full overflow-visible pointer-events-none" viewBox="0 0 380 195">
+                                    <!-- Diagonal Oval enclosing ONLY Left Number (cx=62, cy=58) and Left Cherry Circle (cx=168, cy=152)! Right Cherry (cx=256, cy=152) is completely outside! -->
+                                    <g id="m1-make10-oval-group" class="hidden">
+                                        <ellipse cx="115" cy="105" rx="92" ry="44" transform="rotate(41.5 115 105)"
+                                            fill="rgba(16, 185, 129, 0.16)" stroke="#059669" stroke-width="4" stroke-dasharray="8,5" />
+                                        <rect x="6" y="128" width="128" height="28" rx="14" fill="#059669" />
+                                        <text x="70" y="147" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">✨ ລວມກັນໃຫ້ໄດ້ 10!</text>
+                                    </g>
+                                    <!-- Cherry Branches from Right Number (212, 86) to Left Cherry (168, 128) and Right Cherry (256, 128) -->
+                                    <path d="M 212 88 L 168 128" stroke="#059669" stroke-width="4.5" stroke-linecap="round"/>
+                                    <path d="M 212 88 L 256 128" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+                                </svg>
+
+                                <!-- Left Number (cx=62, cy=58) -->
+                                <div id="m1-add-left" style="left: 30px; top: 26px;"
+                                    class="absolute w-16 h-16 rounded-2xl bg-emerald-100 border-3 border-emerald-600 text-emerald-950 text-3xl sm:text-4xl font-black flex items-center justify-center shadow-sm z-10">8</div>
+
+                                <!-- Plus Sign (cx=125, cy=58) -->
+                                <div style="left: 112px; top: 36px;" class="absolute text-3xl font-black text-slate-500 z-10">+</div>
+
+                                <!-- Right Number (cx=212, cy=58) -->
+                                <div id="m1-add-right" style="left: 180px; top: 26px;"
+                                    class="absolute w-16 h-16 rounded-2xl bg-rose-50 border-3 border-rose-400 text-rose-900 text-3xl sm:text-4xl font-black flex items-center justify-center shadow-sm z-10">5</div>
+
+                                <!-- Left Cherry Slot (cx=168, cy=152) -> Inside the 10-group! -->
+                                <div id="m1-add-slot-a" style="left: 142px; top: 126px;"
+                                    class="absolute w-[52px] h-[52px] rounded-full border-4 border-dashed border-emerald-500 bg-white flex items-center justify-center text-2xl font-black text-emerald-700 shadow z-10">?</div>
+
+                                <!-- Right Cherry Slot (cx=256, cy=152) -> Outside the 10-group (Amber Remainder)! -->
+                                <div id="m1-add-slot-b" style="left: 230px; top: 126px;"
+                                    class="absolute w-[52px] h-[52px] rounded-full border-4 border-dashed border-amber-500 bg-white flex items-center justify-center text-2xl font-black text-amber-700 shadow z-10">?</div>
+
+                                <!-- Equals Sign (cx=272, cy=58) -->
+                                <div style="left: 260px; top: 36px;" class="absolute text-3xl font-black text-slate-400 z-10">=</div>
+
+                                <!-- Final Answer Box (cx=328, cy=58) -->
+                                <div id="m1-add-ans-box" style="left: 294px; top: 26px;"
+                                    class="absolute w-16 h-16 rounded-2xl border-4 border-slate-300 bg-slate-50 text-3xl sm:text-4xl font-black flex items-center justify-center text-slate-800 shadow-inner z-10">?</div>
+                            </div>
+                        </div>
+
+                        <!-- Subtraction Layout (Gen-Kaho: 13 - 8 -> 13 splits into 10 and 3; 10 - 8 = 2; 2 + 3 = 5) -->
+                        <div id="m1-sub-diagram" class="hidden flex-col items-center">
+                            <div class="flex items-center gap-3 sm:gap-5 text-4xl sm:text-5xl font-black text-slate-800 relative">
+                                <div class="relative flex flex-col items-center">
+                                    <div id="m1-sub-left" class="w-20 h-16 sm:w-24 sm:h-20 rounded-2xl bg-sky-50 border-3 border-sky-400 text-sky-900 flex items-center justify-center shadow-sm">13</div>
+                                    <svg class="w-36 h-12 overflow-visible" viewBox="0 0 144 48">
+                                        <path d="M 72 0 L 32 44" stroke="#059669" stroke-width="4.5" stroke-linecap="round"/>
+                                        <path d="M 72 0 L 112 44" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+                                    </svg>
+                                    <div class="flex items-center justify-between w-36 -mt-1 relative">
+                                        <div id="m1-sub-slot-10" class="w-14 h-14 rounded-full border-4 border-dashed border-emerald-500 bg-emerald-50 flex items-center justify-center text-xl sm:text-2xl font-black text-emerald-700 shadow">?</div>
+                                        <div id="m1-sub-slot-rem" class="w-14 h-14 rounded-full border-4 border-dashed border-sky-400 bg-white flex items-center justify-center text-xl sm:text-2xl font-black text-sky-600 shadow">?</div>
+                                    </div>
+                                </div>
+
+                                <div class="text-rose-500">−</div>
+                                <div id="m1-sub-right" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-rose-50 border-3 border-rose-400 text-rose-900 flex items-center justify-center shadow-sm">8</div>
+                                <div class="text-slate-400">=</div>
+                                <div id="m1-sub-ans-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-slate-300 bg-slate-50 flex items-center justify-center text-slate-800 shadow-inner">?</div>
+                            </div>
+                            <div id="m1-sub-10-badge" class="hidden mt-3 bg-emerald-100 border-2 border-emerald-500 text-emerald-900 px-3 py-1 rounded-full text-xs sm:text-sm font-black">
+                                ✨ ລົບອອກຈາກ «10» ສີຂຽວ ແລ້ວລວມກັບ «ຫົວໜ່ວຍ» ສີຟ້າ!
+                            </div>
+                            <div class="h-10"></div>
+                        </div>
+                    </div>
+
+                    <!-- Instruction Banner -->
+                    <div class="flex items-center gap-2 bg-amber-50 border-2 border-amber-300 text-amber-950 px-4 py-2 rounded-full font-black text-xs sm:text-sm shadow-sm text-center mt-1">
+                        <span>🍒</span>
+                        <span id="m1-instruction-text">ແຍກຕົວເລກເບື້ອງຂວາເປັນ 2 ສ່ວນ!</span>
+                    </div>
+                </div>
+
+                <!-- Choice Buttons Panel -->
+                <div id="m1-choice-panel" class="w-full bg-white/95 rounded-3xl p-4 shadow-lg border-2 border-rose-200 flex flex-col items-center justify-center min-h-[100px]">
+                    <div id="m1-cherry-pair-options" class="flex flex-wrap items-center justify-center gap-3 w-full"></div>
+                    <div id="m1-final-answer-options" class="hidden flex-wrap items-center justify-center gap-3 w-full"></div>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- MODULE 2: 単元2 ສູດຄູນ（5個折り返し・段別・2分タイマー）  -->
+            <!-- ========================================================= -->
+            <div id="play-module-2" class="hidden w-full max-w-3xl mx-auto px-3 sm:px-4 py-3 flex-1 flex-col justify-center">
+                <div class="bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-300 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span id="m2-play-badge" class="bg-amber-100 text-amber-900 font-black text-xs px-3 py-1 rounded-full">ステージ1</span>
+                            <span id="m2-play-level-badge" class="bg-indigo-100 text-indigo-800 font-black text-xs px-3 py-1 rounded-full">ຂໍ້ທີ 1 / 10</span>
+                        </div>
+                        <button onclick="m2ShowHint()" class="bg-amber-300 hover:bg-amber-400 text-amber-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-sm">
+                            💡 ຄຳໃບ້
+                        </button>
+                    </div>
+
+                    <!-- Time Trial Bar (Stage 3: 120 seconds, 3-star <=60s, 2-star <=90s, 1-star <=120s) -->
+                    <div id="m2-timer-panel" class="hidden bg-slate-900 text-white rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+                            <span>⏱️ ແຂ່ງຈັບເວລາ (ເວລາທີ່ໃຊ້ຕອບ 10 ຂໍ້)</span>
+                            <span id="m2-elapsed-display" class="text-amber-300 text-base sm:text-lg">ເຫຼືອ 120 ວິນາທີ (ຜ່ານໄປ 0 ວິນາທີ)</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-3 rounded-full overflow-hidden relative">
+                            <div id="m2-timer-bar" class="bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 h-full w-full transition-all duration-500"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-bold text-slate-300">
+                            <span>★★★ ບໍ່ເກີນ 60 ວິນາທີ</span>
+                            <span>★★ ບໍ່ເກີນ 90 ວິນາທີ</span>
+                            <span>★ ບໍ່ເກີນ 120 ວິນາທີ</span>
+                        </div>
+                    </div>
+
+                    <!-- Stage 1: Multiplication Concept ("ຈຳນວນໃນ 1 ຈານ × ຈຳນວນຈານ") -->
+                    <div id="m2-view-concept" class="hidden space-y-4">
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-center space-y-3">
+                            <p id="m2-concept-prompt" class="text-sm sm:text-base font-black text-sky-950">
+                                ເບິ່ງໝາກແອັບເປິ້ນໃນຈານ ແລ້ວສ້າງປະໂຫຍກ «ຈຳນວນໃນ 1 ຈານ × ຈຳນວນຈານ»!
+                            </p>
+                            <div id="m2-concept-plates" class="flex flex-wrap items-center justify-center gap-3"></div>
+                        </div>
+
+                        <div class="bg-amber-50 border-3 border-amber-300 rounded-2xl p-4 text-center space-y-3">
+                            <div class="flex flex-wrap items-center justify-center gap-2 text-2xl sm:text-4xl font-black text-slate-800">
+                                <div class="flex flex-col items-center">
+                                    <span class="text-[11px] text-rose-600 font-black mb-1">ຈຳນວນໃນ 1 ຈານ</span>
+                                    <button id="m2-c-slot-a" onclick="m2SelectConceptSlot('a')" class="w-16 h-14 rounded-xl border-3 border-rose-400 bg-white text-rose-600 flex items-center justify-center shadow-sm">?</button>
+                                </div>
+                                <span class="text-amber-500 mt-4">×</span>
+                                <div class="flex flex-col items-center">
+                                    <span class="text-[11px] text-indigo-600 font-black mb-1">ຈຳນວນຈານ</span>
+                                    <button id="m2-c-slot-b" onclick="m2SelectConceptSlot('b')" class="w-16 h-14 rounded-xl border-3 border-indigo-400 bg-white text-indigo-600 flex items-center justify-center shadow-sm">?</button>
+                                </div>
+                                <span class="text-slate-400 mt-4">＝</span>
+                                <div class="flex flex-col items-center">
+                                    <span class="text-[11px] text-emerald-600 font-black mb-1">ຈຳນວນທັງໝົດ</span>
+                                    <button id="m2-c-slot-res" onclick="m2SelectConceptSlot('res')" class="w-20 h-14 rounded-xl border-3 border-emerald-500 bg-white text-emerald-600 flex items-center justify-center shadow-sm">?</button>
+                                </div>
+                            </div>
+
+                            <div id="m2-concept-choices" class="flex flex-wrap items-center justify-center gap-2 pt-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Stage 2 & 3: Quiz & Speed Challenge (5-per-row Grid Array!) -->
+                    <div id="m2-view-quiz" class="hidden space-y-4">
+                        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-3xl p-4 text-center min-h-[180px] flex flex-col items-center justify-center space-y-3">
+                            <div id="m2-quiz-visual" class="w-full flex flex-wrap justify-center gap-2.5"></div>
+                            <div class="text-4xl sm:text-5xl font-black text-slate-800 flex items-center justify-center gap-2">
+                                <span id="m2-q-a" class="text-rose-600">3</span>
+                                <span class="text-indigo-500">×</span>
+                                <span id="m2-q-b" class="text-indigo-600">4</span>
+                                <span class="text-slate-400">＝</span>
+                                <span id="m2-q-input" class="inline-block min-w-[76px] border-b-4 border-indigo-600 text-indigo-600 bg-white rounded-xl px-3 py-1">?</span>
+                            </div>
+                        </div>
+
+                        <div id="m2-quiz-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+                        <div id="m2-quiz-numpad" class="hidden grid grid-cols-3 gap-2 max-w-xs mx-auto">
+                            <button onclick="m2PressNum(1)" class="tactile-btn bg-white py-2.5 text-xl font-black">1</button>
+                            <button onclick="m2PressNum(2)" class="tactile-btn bg-white py-2.5 text-xl font-black">2</button>
+                            <button onclick="m2PressNum(3)" class="tactile-btn bg-white py-2.5 text-xl font-black">3</button>
+                            <button onclick="m2PressNum(4)" class="tactile-btn bg-white py-2.5 text-xl font-black">4</button>
+                            <button onclick="m2PressNum(5)" class="tactile-btn bg-white py-2.5 text-xl font-black">5</button>
+                            <button onclick="m2PressNum(6)" class="tactile-btn bg-white py-2.5 text-xl font-black">6</button>
+                            <button onclick="m2PressNum(7)" class="tactile-btn bg-white py-2.5 text-xl font-black">7</button>
+                            <button onclick="m2PressNum(8)" class="tactile-btn bg-white py-2.5 text-xl font-black">8</button>
+                            <button onclick="m2PressNum(9)" class="tactile-btn bg-white py-2.5 text-xl font-black">9</button>
+                            <button onclick="m2PressClear()" class="tactile-btn bg-rose-100 text-rose-700 py-2.5 text-base font-black">ລຶບ</button>
+                            <button onclick="m2PressNum(0)" class="tactile-btn bg-white py-2.5 text-xl font-black">0</button>
+                            <button onclick="m2SubmitNumpad()" class="tactile-btn bg-emerald-400 text-slate-950 py-2.5 text-base font-black">OK</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- MODULE 3: 単元3 筆算マスター（ブロック移動アニメーション）    -->
+            <!-- ========================================================= -->
+            <div id="play-module-3" class="hidden w-full max-w-5xl mx-auto px-3 sm:px-4 py-3 flex-1 flex-col justify-between gap-2.5">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2">
+                    <div class="tactile-card bg-white px-3.5 py-1.5 flex items-center gap-2 font-black text-xs sm:text-sm">
+                        <span id="m3h-stage-badge" class="text-violet-700">ステージ1</span>
+                        <span class="text-slate-300">|</span>
+                        <span id="m3h-q-progress" class="text-slate-700">ຂໍ້ທີ 1 / 10</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="m3h-btn-hint" onclick="m3hShowHint()" class="tactile-btn bg-[#fef08a] px-3.5 py-1.5 text-xs sm:text-sm font-black flex items-center gap-1.5">
+                            <span>💡</span>
+                            <span>ເບິ່ງຄຳໃບ້</span>
+                        </button>
+                        <button id="m3h-btn-reset" onclick="m3hResetCurrentQuestion()" class="tactile-btn bg-white px-3 py-1.5 text-sm font-black" title="この問題をເຮັດໃໝ່">
+                            🔄
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hint Banner -->
+                <div id="m3h-hint-banner" class="hidden w-full bg-amber-50 border-3 border-amber-400 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-black text-amber-950 shadow-sm flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">💡</span>
+                        <span id="m3h-hint-text"></span>
+                    </div>
+                    <button onclick="document.getElementById('m3h-hint-banner').classList.add('hidden')" class="text-amber-700 hover:text-amber-950 font-black px-2">✕</button>
+                </div>
+
+                <!-- Workspace: Left = Vertical Hissan Grid, Right = Animated Place-Value Blocks -->
+                <div class="w-full flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 my-auto">
+                    <section class="md:col-span-5 tactile-card hissan-paper p-3 sm:p-4 flex flex-col items-center justify-center relative min-h-[300px]">
+                        <div id="m3h-calc-focus-box" class="w-full mb-2.5 px-3 py-2 rounded-2xl border-3 border-[#1e293b] bg-white shadow-[0_3px_0_#1e293b] flex items-center justify-center gap-2 min-h-[50px]"></div>
+                        <div id="m3h-pv-header" class="grid gap-1 mb-1"></div>
+                        <div id="m3h-hissan-matrix" class="relative flex flex-col items-center"></div>
+                    </section>
+
+                    <section class="md:col-span-7 tactile-card bg-white p-2.5 sm:p-3 flex flex-col items-center justify-between relative min-h-[320px]">
+                        <svg id="m3h-block-canvas" class="w-full h-full max-h-[370px] touch-none" viewBox="0 0 580 365" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <marker id="m3h-arrow-amber" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                                    <path d="M0,0 L8,4 L0,8 Z" fill="#d97706" />
+                                </marker>
+                                <marker id="m3h-arrow-rose" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                                    <path d="M0,0 L8,4 L0,8 Z" fill="#e11d48" />
+                                </marker>
+                            </defs>
+                            <g id="m3h-svg-bg"></g>
+                            <g id="m3h-svg-blocks"></g>
+                            <g id="m3h-svg-overlay"></g>
+                        </svg>
+                        <div id="m3h-magic-bar" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10"></div>
+                    </section>
+                </div>
+
+                <!-- Keypad -->
+                <div class="w-full tactile-card bg-[#fffdf7] p-2.5 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="0">0</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="1">1</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="2">2</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="3">3</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="4">4</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="5">5</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="6">6</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="7">7</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="8">8</button>
+                    <button class="m3h-key-btn tactile-btn bg-white w-10 h-11 sm:w-12 sm:h-12 text-xl font-black" data-num="9">9</button>
+                    <button id="m3h-btn-clear-cell" class="tactile-btn bg-[#ffd166] px-3.5 h-11 sm:h-12 text-lg font-black">⌫</button>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- MODULE 4: 単元4 ການວັດແທກເນື້ອທີ່（方眼マス目・面積作成＆基本測定）  -->
+            <!-- ========================================================= -->
+            <div id="play-module-4" class="hidden w-full max-w-4xl mx-auto px-3 sm:px-4 py-3 flex-1 flex-col justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between bg-white/95 px-4 py-2.5 rounded-2xl shadow border-3 border-emerald-300 gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="m4a-stage-pill" class="bg-emerald-500 text-white text-xs font-black px-3 py-1 rounded-full">ステージ 1</span>
+                        <span id="m4a-progress-pill" class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full">ຂໍ້ທີ 1 / 10</span>
+                    </div>
+                    <button onclick="m4aShowHint()" class="bg-amber-300 hover:bg-amber-400 text-amber-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-sm">
+                        💡 ຄຳໃບ້
+                    </button>
+                </div>
+
+                <!-- Interactive 1cm x 1cm Grid Measurement & Builder -->
+                <div class="bg-white/95 rounded-3xl p-4 sm:p-5 shadow-xl border-4 border-emerald-300 flex-1 flex flex-col justify-between gap-3">
+                    <div class="text-center space-y-1">
+                        <h2 id="m4a-question-title" class="text-base sm:text-xl font-black text-slate-800"></h2>
+                        <p id="m4a-question-sub" class="text-xs sm:text-sm font-bold text-emerald-800"></p>
+                    </div>
+
+                    <!-- Stage 1: Interactive 1cm² Grid Builder -->
+                    <div id="m4a-builder-view" class="hidden flex-col items-center gap-3">
+                        <div class="flex items-center gap-4 bg-emerald-50 border-2 border-emerald-200 px-4 py-2 rounded-2xl font-black text-xs sm:text-sm">
+                            <span>ເນື້ອທີ່ຕອນນີ້:<strong id="m4a-selected-count" class="text-lg text-emerald-700">0</strong> ㎠</span>
+                            <button onclick="m4aClearGrid()" class="bg-white border border-slate-300 px-3 py-1 rounded-xl text-xs hover:bg-slate-100">ລຶບທັງໝົດ</button>
+                        </div>
+                        <div id="m4a-interactive-grid" class="grid grid-cols-8 gap-1 bg-slate-200 p-2 rounded-2xl border-3 border-slate-700 shadow-inner"></div>
+                        <button onclick="m4aCheckBuilder()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black px-8 py-3 rounded-2xl text-base shadow">
+                            ຢືນຢັນຄຳຕອບ! ✓
+                        </button>
+                    </div>
+
+                    <!-- Stage 2: Rectangle/Square Measurement (Vertical×Horizontal OR Horizontal×Vertical BOTH Accepted!) -->
+                    <div id="m4a-measure-view" class="hidden flex-col items-center gap-3">
+                        <div class="w-full max-w-xl bg-slate-50 rounded-2xl border-2 border-slate-300 p-2 flex items-center justify-center">
+                            <svg id="m4a-measure-svg" class="w-full max-h-[240px]" viewBox="0 0 560 280"></svg>
+                        </div>
+
+                        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 w-full max-w-xl flex flex-col items-center gap-2">
+                            <span class="text-[11px] font-black text-emerald-800 bg-white px-2.5 py-0.5 rounded-full border border-emerald-300">
+                                ※ ຈະໃສ່ «ລວງຕັ້ງ × ລວງນອນ» ຫຼື «ລວງນອນ × ລວງຕັ້ງ» ກໍຖືກຄືກັນ!
+                            </span>
+                            <div class="flex items-center justify-center gap-2 text-2xl sm:text-3xl font-black">
+                                <button id="m4a-slot-0" onclick="m4aSelectSlot(0)" class="w-16 h-12 rounded-xl border-3 border-slate-800 bg-white flex items-center justify-center slot-active">?</button>
+                                <span>×</span>
+                                <button id="m4a-slot-1" onclick="m4aSelectSlot(1)" class="w-16 h-12 rounded-xl border-3 border-slate-800 bg-white flex items-center justify-center">?</button>
+                                <span>＝</span>
+                                <button id="m4a-slot-2" onclick="m4aSelectSlot(2)" class="w-20 h-12 rounded-xl border-3 border-slate-800 bg-white flex items-center justify-center">?</button>
+                                <span class="text-lg">㎠</span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                                <button onclick="m4aPressNum('1')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">1</button>
+                                <button onclick="m4aPressNum('2')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">2</button>
+                                <button onclick="m4aPressNum('3')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">3</button>
+                                <button onclick="m4aPressNum('4')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">4</button>
+                                <button onclick="m4aPressNum('5')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">5</button>
+                                <button onclick="m4aPressNum('6')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">6</button>
+                                <button onclick="m4aPressNum('7')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">7</button>
+                                <button onclick="m4aPressNum('8')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">8</button>
+                                <button onclick="m4aPressNum('9')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">9</button>
+                                <button onclick="m4aPressNum('0')" class="tactile-btn bg-white w-9 h-10 font-black text-lg">0</button>
+                                <button onclick="m4aBackspace()" class="tactile-btn bg-amber-200 px-2.5 h-10 font-black text-base">⌫</button>
+                                <button onclick="m4aValidateMeasure()" class="tactile-btn bg-emerald-400 text-slate-950 px-3.5 h-10 font-black text-base">✓</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- MODULE 5: 単元5 ຮູບເລຂາຄະນິດ ແລະ ການນຳໃຊ້ເນື້ອທີ່（ຮູບສີ່ແຈຂ້າງຂະໜານ・ຮູບສາມແຈ・ຮູບຄາງໝູ・ຮູບວົງມົນ） -->
+            <!-- ========================================================= -->
+            <div id="play-module-5" class="hidden w-full max-w-4xl mx-auto px-3 sm:px-4 py-3 flex-1 flex-col justify-between gap-2.5">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2">
+                    <div class="tactile-card px-3.5 py-1.5 flex items-center gap-2 bg-[#ffbe0b]">
+                        <span id="m5-stage-title-badge" class="font-black text-xs sm:text-sm text-slate-900">ステージ1</span>
+                        <span class="text-slate-700">|</span>
+                        <span id="m5-q-progress-badge" class="font-black text-xs sm:text-sm text-slate-900">ຂໍ້ທີ 1 / 10</span>
+                    </div>
+
+                    <div id="m5-visual-cue-badge" class="tactile-card px-3 py-1 bg-white flex items-center gap-2 text-xs sm:text-sm font-black text-slate-700"></div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="m5ShowHint()" class="tactile-btn bg-[#fef08a] px-3 py-1.5 text-xs sm:text-sm font-black">
+                            💡 ຄຳໃບ້
+                        </button>
+                        <button id="m5-btn-grimoire" class="tactile-btn bg-[#8338ec] text-white px-3 py-1.5 text-xs sm:text-sm font-black">
+                            📖 ປຶ້ມສູດຄະນິດສາດ
+                        </button>
+                        <button id="m5-btn-reset" class="tactile-btn bg-white px-3 py-1.5 text-sm font-black" title="ເຮັດໃໝ່">
+                            🔄
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Canvas -->
+                <div class="tactile-card relative w-full bg-white overflow-hidden flex flex-col items-center justify-center" style="min-height: 280px; height: 40vh; max-height: 390px;">
+                    <svg id="m5-workspace-svg" class="w-full h-full touch-none" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <pattern id="m5-grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+                            </pattern>
+                        </defs>
+                        <rect width="800" height="400" fill="url(#m5-grid-pattern)" />
+                        <g id="m5-layer-guides"></g>
+                        <g id="m5-layer-shapes"></g>
+                        <g id="m5-layer-dimensions"></g>
+                    </svg>
+                </div>
+
+                <!-- Formula & Numpad Panel (Commutative Law Supported: Vertical×Horizontal == Horizontal×Vertical) -->
+                <div id="m5-formula-panel" class="tactile-card w-full p-3 sm:p-4 bg-[#fffdf7] flex flex-col md:flex-row items-center justify-between gap-3">
+                    <div class="flex flex-col items-center md:items-start gap-1">
+                        <span class="text-[11px] font-black text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
+                            ※ ລວງຕັ້ງ×ລວງນອນ (ພື້ນ×ລວງສູງ) ສະຫຼັບບ່ອນກັນກໍຖືກ! ຫົວໜ່ວຍ: ㎠
+                        </span>
+                        <div id="m5-formula-slots" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-lg sm:text-2xl font-black"></div>
+                    </div>
+
+                    <div id="m5-numpad" class="flex items-center gap-1.5 flex-wrap justify-center">
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="1">1</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="2">2</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="3">3</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="4">4</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="5">5</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="6">6</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="7">7</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="8">8</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="9">9</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val="0">0</button>
+                        <button class="m5-num-btn tactile-btn bg-white w-9 h-10 sm:w-10 sm:h-11 text-lg font-black" data-val=".">.</button>
+                        <button id="m5-btn-backspace" class="tactile-btn bg-[#ffd166] px-2.5 h-10 sm:h-11 text-base font-black">⌫</button>
+                        <button id="m5-btn-check" class="tactile-btn bg-[#06d6a0] text-slate-950 px-3.5 h-10 sm:h-11 text-lg font-black">✓</button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- MODALS                                                            -->
+    <!-- ================================================================= -->
+
+    <!-- Grimoire Modal (Module 5) -->
+    <div id="m5-grimoire-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-3 z-50">
+        <div class="tactile-card bg-[#f4f1ea] w-full max-w-3xl p-4 sm:p-6 relative max-h-[90vh] overflow-y-auto">
+            <button id="m5-btn-close-grimoire" class="tactile-btn bg-[#ef476f] text-white w-10 h-10 font-black text-xl absolute top-3 right-3 flex items-center justify-center">✕</button>
+            <div class="flex flex-col items-center space-y-4">
+                <div class="tactile-card bg-[#ffbe0b] px-5 py-2 font-black text-lg sm:text-xl">
+                    📖 ປຶ້ມສູດຊອກເນື້ອທີ່ (ຫົວໜ່ວຍ: ㎠)
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full text-center font-black">
+                    <div class="tactile-card bg-white p-3 space-y-1">
+                        <div class="text-sky-600 text-base">ຮູບສີ່ແຈສາກ • ຮູບຕົວ L</div>
+                        <div class="bg-slate-100 py-1 rounded-lg text-sm">ລວງຕັ້ງ × ລວງນອນ (ລວງນອນ × ລວງຕັ້ງ)</div>
+                    </div>
+                    <div class="tactile-card bg-white p-3 space-y-1">
+                        <div class="text-cyan-600 text-base">ຮູບສີ່ແຈຂ້າງຂະໜານ</div>
+                        <div class="bg-slate-100 py-1 rounded-lg text-sm">ພື້ນ × ລວງສູງ</div>
+                    </div>
+                    <div class="tactile-card bg-white p-3 space-y-1">
+                        <div class="text-rose-600 text-base">ຮູບສາມແຈ</div>
+                        <div class="bg-slate-100 py-1 rounded-lg text-sm">ພື້ນ × ລວງສູງ ÷ 2</div>
+                    </div>
+                    <div class="tactile-card bg-white p-3 space-y-1">
+                        <div class="text-purple-600 text-base">ຮູບຄາງໝູ</div>
+                        <div class="bg-slate-100 py-1 rounded-lg text-sm">(ພື້ນເທິງ + ພື້ນລຸ່ມ) × ລວງສູງ ÷ 2</div>
+                    </div>
+                    <div class="tactile-card bg-white p-3 space-y-1">
+                        <div class="text-orange-600 text-base">ຮູບດອກຈັນ</div>
+                        <div class="bg-slate-100 py-1 rounded-lg text-sm">ເສັ້ນທະແຍງມຸມ × ເສັ້ນທະແຍງມຸມ ÷ 2</div>
+                    </div>
+                    <div class="tactile-card bg-white p-3 space-y-1">
+                        <div class="text-emerald-600 text-base">ຮູບວົງມົນ</div>
+                        <div class="bg-slate-100 py-1 rounded-lg text-sm">ລັດສະໝີ × ລັດສະໝີ × 3.14</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stage / Level Clear Modal -->
+    <div id="modal-level-clear" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-7 max-w-sm w-full text-center space-y-4 shadow-2xl border-4 border-amber-300 animate-pop-in">
+            <div id="clear-modal-stars" class="text-4xl sm:text-5xl tracking-widest">⭐⭐⭐</div>
+            <div class="space-y-1">
+                <span id="clear-modal-badge" class="bg-emerald-100 text-emerald-700 font-black text-xs px-3 py-1 rounded-full">STAGE CLEAR!</span>
+                <h2 id="clear-modal-title" class="text-2xl font-black text-slate-800 pt-1">ຜ່ານດ່ານແລ້ວ!</h2>
+                <p id="clear-modal-desc" class="text-xs sm:text-sm font-bold text-slate-600 whitespace-pre-line"></p>
+            </div>
+            <div class="flex flex-col gap-2.5 pt-1">
+                <button id="btn-clear-next" onclick="handleClearNextAction()" class="w-full btn-3d bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-black py-3.5 rounded-2xl text-base shadow-lg">
+                    ໄປຕໍ່! ▶
+                </button>
+                <button onclick="closeLevelClearModal(); navigateBack();" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black py-2.5 rounded-2xl text-xs">
+                    ກັບໄປລາຍການ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Feedback / Hint / Explanation Modal -->
+    <div id="modal-global-feedback" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+        <div id="feedback-modal-card" class="bg-white rounded-3xl p-6 max-w-md w-full text-center space-y-4 shadow-2xl border-4 border-amber-300 animate-pop-in">
+            <div id="feedback-modal-icon" class="text-5xl mx-auto">💡</div>
+            <h3 id="feedback-modal-title" class="text-xl font-black text-slate-800">ຄຳໃບ້</h3>
+            <p id="feedback-modal-msg" class="text-sm font-bold text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-200"></p>
+            <button id="feedback-modal-btn" onclick="closeGlobalFeedback()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-3 rounded-2xl shadow-md text-base">
+                ເຂົ້າໃຈແລ້ວ!
+            </button>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="modal-admin" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl border-4 border-rose-400 relative">
+            <button onclick="closeAdminModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-black flex items-center justify-center">✕</button>
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center text-xl mx-auto">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h2 class="text-lg font-black text-slate-800">ເມນູຜູ້ດູແລລະບົບ</h2>
+            </div>
+            <div id="admin-pass-container" class="space-y-3">
+                <p class="text-xs text-slate-600 font-bold text-center">ລະຫັດຜ່ານ (ເລີ່ມຕົ້ນ: 1234)</p>
+                <input type="password" id="admin-pass-input" placeholder="1234" class="w-full text-center py-2 px-4 text-lg font-black border-2 border-slate-300 rounded-xl">
+                <button onclick="checkAdminPassword()" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-black py-2.5 rounded-xl shadow">ເຂົ້າສູ່ລະບົບ</button>
+            </div>
+            <div id="admin-controls" class="hidden space-y-2.5 pt-1">
+                <button onclick="unlockAllProgress()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3 rounded-xl shadow text-xs sm:text-sm">
+                    ⭐ ມອບດາວໃຫ້ຄົບທັງ 5 ບົດ (ສະແດງວ່າຜ່ານໝົດ)
+                </button>
+                <button onclick="resetAllProgress()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-black py-3 rounded-xl shadow text-xs sm:text-sm">
+                    🔄 ລ້າງຂໍ້ມູນການຮຽນທັງໝົດ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-800 text-slate-400 text-center py-2.5 text-xs font-bold border-t border-slate-700 mt-auto">
+        ເຈົ້າແຫ່ງຄະນິດສາດ: ຄົບທັງ 5 ບົດ (ການບວກລົບແບບໝາກເຊີຣີ, ສູດຄູນ, ການຕັ້ງບັ້ງເລກ, ການວັດແທກເນື້ອທີ່, ຮູບເລຂາຄະນິດ)
+    </footer>
+
+    <!-- ================================================================= -->
+    <!-- CORE APPLICATION SCRIPT                                           -->
+    <!-- ================================================================= -->
+    <script>
+        /* ================================================================= */
+        /* 0. SOUND SYNTHESIZER                                              */
+        /* ================================================================= */
+        class SoundFX {
+            constructor() { this.ctx = null; this.enabled = true; }
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+            playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.2) {
+                if (!this.enabled) return;
+                this.init();
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            }
+            pop() { this.playTone(460, 'sine', 0.08, 0.2); }
+            correct() {
+                this.playTone(523.25, 'triangle', 0.1, 0.24);
+                setTimeout(() => this.playTone(659.25, 'triangle', 0.1, 0.24), 85);
+                setTimeout(() => this.playTone(783.99, 'triangle', 0.22, 0.24), 170);
+            }
+            wrong() {
+                this.playTone(210, 'sawtooth', 0.16, 0.16);
+                setTimeout(() => this.playTone(175, 'sawtooth', 0.22, 0.16), 130);
+            }
+            snap() {
+                this.playTone(360, 'sine', 0.07, 0.2);
+                setTimeout(() => this.playTone(720, 'triangle', 0.14, 0.22), 55);
+            }
+        }
+        const sfx = new SoundFX();
+
+        function toggleAudio() {
+            sfx.enabled = !sfx.enabled;
+            document.getElementById('sound-icon').className = sfx.enabled
+                ? "fa-solid fa-volume-high text-emerald-400"
+                : "fa-solid fa-volume-xmark text-slate-400";
+            if (sfx.enabled) sfx.pop();
+        }
+
+        /* ================================================================= */
+        /* 0.5. PLAY LOGGING TO GOOGLE SHEETS                                */
+        /* ================================================================= */
+        const LOG_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzTyoW65TxaeZ7MIm-Rh3p75O82isa6hmAVZrlZJUvy09lY8Wzeaj5su15ATmCjXhL0/exec";
+        const USER_ID_KEY = 'sansuu_master_user_id';
+        let currentUserId = localStorage.getItem(USER_ID_KEY);
+        if (!currentUserId) {
+            currentUserId = 'guest_' + Math.random().toString(36).substring(2, 8);
+            localStorage.setItem(USER_ID_KEY, currentUserId);
+        }
+
+        function updatePlayerName(val) {
+            const trimmed = val.trim();
+            if (trimmed) {
+                currentUserId = trimmed;
+                localStorage.setItem(USER_ID_KEY, currentUserId);
+            }
+        }
+
+        let questionStartTime = 0;
+        function startQuestionTimer() {
+            questionStartTime = Date.now();
+        }
+
+        function sendPlayLog({ unitName, stageName, questionText, isCorrect }) {
+            if (!LOG_ENDPOINT_URL || !LOG_ENDPOINT_URL.startsWith("http")) return;
+            const durationSec = questionStartTime > 0
+                ? Math.round((Date.now() - questionStartTime) / 100) / 10
+                : 0;
+
+            const payload = {
+                userId: currentUserId,
+                unit: unitName,
+                stage: stageName,
+                question: questionText,
+                isCorrect: Boolean(isCorrect),
+                durationSec: durationSec
+            };
+
+            fetch(LOG_ENDPOINT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain" },
+                body: JSON.stringify(payload)
+            }).catch(err => console.error("Play log send error:", err));
+        }
+
+        /* ================================================================= */
+        /* 1. CURRICULUM DEFINITION (5 UNITS: UNIT 4 RESTORED TO AREA!)      */
+        /* ================================================================= */
+        const CURRICULUM = [
+            // 単元1：ການບວກມີຈື່ ແລະ ການລົບມີຢືມ（斜め楕ຮູບວົງມົນ10まとまり・ボール統一・全10問重複なし）
+            {
+                id: 1,
+                title: "ການບວກມີຈື່ ແລະ ການລົບມີຢືມ",
+                icon: "🍒",
+                color: "rose",
+                desc: "ໃຊ້ຮູບໝາກບານ ແລະ ວິທີໝາກເຊີຣີ ເພື່ອສ້າງ «ກຸ່ມລະ 10»! (ບົດລະ 10 ຂໍ້)",
+                stages: [
+                    {
+                        id: 1,
+                        title: "ການບວກມີຈື່ (10 ຂໍ້)",
+                        desc: "ແຍກຕົວເລກເບື້ອງຂວາ ແລ້ວລວມກັບເບື້ອງຊ້າຍໃຫ້ໄດ້ «10»!",
+                        mode: "add",
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 2,
+                        title: "ການລົບມີຢືມ (10 ຂໍ້)",
+                        desc: "ແຍກເລກ 2 ຫຼັກ ອອກເປັນ «10» ແລະ «ຫົວໜ່ວຍ» ແລ້ວລົບອອກຈາກ 10!",
+                        mode: "sub",
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    }
+                ]
+            },
+            // 単元2：ສູດຄູນ（ステージ1刷新・ステージ2段別9ステージ・ステージ3 2分タイマー）
+            {
+                id: 2,
+                title: "ສູດຄູນ",
+                icon: "✖️",
+                color: "amber",
+                desc: "ຈຳນວນໃນ 1 ຈານ×ຈຳນວນຈານから 1〜9の段マスター、2分タイムトライアルまで！",
+                stages: [
+                    {
+                        id: 1,
+                        title: "ດ່ານ 1: ຫຼັກການຂອງການຄູນ (10 ຂໍ້)",
+                        desc: "ເບິ່ງຮູບໝາກໄມ້ໃນຈານ ແລ້ວສ້າງປະໂຫຍກ «ຈຳນວນໃນ 1 ຈານ × ຈຳນວນຈານ = ທັງໝົດ»!",
+                        type: "concept",
+                        levels: [{ id: 1, title: "ເຂົ້າໃຈຫຼັກການຄູນ (10 ຂໍ້)", qCount: 10 }]
+                    },
+                    {
+                        id: 2,
+                        title: "ດ່ານ 2: ບັ້ງສູດຄູນ 1 ຫາ 9",
+                        desc: "ຝຶກບັ້ງສູດຄູນ 1 ຫາ 9 ຕາມລຳດັບໃຫ້ຄົບທຸກບັ້ງ!",
+                        type: "dan_select",
+                        levels: [
+                            { id: 1, title: "ບັ້ງ 1 (×1 ຫາ ×9)", dan: 1 },
+                            { id: 2, title: "ບັ້ງ 2 (×1 ຫາ ×9)", dan: 2 },
+                            { id: 3, title: "ບັ້ງ 3 (×1 ຫາ ×9)", dan: 3 },
+                            { id: 4, title: "ບັ້ງ 4 (×1 ຫາ ×9)", dan: 4 },
+                            { id: 5, title: "ບັ້ງ 5 (×1 ຫາ ×9)", dan: 5 },
+                            { id: 6, title: "ບັ້ງ 6 (×1 ຫາ ×9)", dan: 6 },
+                            { id: 7, title: "ບັ້ງ 7 (×1 ຫາ ×9)", dan: 7 },
+                            { id: 8, title: "ບັ້ງ 8 (×1 ຫາ ×9)", dan: 8 },
+                            { id: 9, title: "ບັ້ງ 9 (×1 ຫາ ×9)", dan: 9 }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: "ດ່ານ 3: ແຂ່ງຈັບເວລາ 2 ນາທີ",
+                        desc: "ເວລາ 2 ນາທີ (120 ວິນາທີ)! ພາຍໃນ 60 ວິນາທີໄດ້ 3 ດາວ ★★★, 90 ວິນາທີໄດ້ 2 ດາວ ★★!",
+                        type: "speed",
+                        levels: [{ id: 1, title: "ແຂ່ງສູດຄູນຈັບເວລາ (10 ຂໍ້)", qCount: 10, timeLimit: 120 }]
+                    }
+                ]
+            },
+            // 単元3：ການບວກ ແລະ ລົບເລກຈຳນວນຫຼາຍ（筆算・分離ブロック移動アニメーション・各10問重複なし）
+            {
+                id: 3,
+                title: "ການບວກ ແລະ ລົບເລກຈຳນວນຫຼາຍ",
+                icon: "📝",
+                color: "violet",
+                desc: "ຮຽນຕັ້ງບັ້ງເລກພ້ອມພາບເຄື່ອນໄຫວຂອງບລັອກ ເພື່ອເຂົ້າໃຈການຈື່ ແລະ ການຢືມ! (ບົດລະ 10 ຂໍ້)",
+                stages: [
+                    {
+                        id: 1,
+                        title: "ຕັ້ງບັ້ງບວກ (ບໍ່ມີຈື່ • 10 ຂໍ້)",
+                        desc: "ບວກບລັອກເທິງ ແລະ ລຸ່ມ ຕາມແຕ່ລະຫຼັກ!",
+                        op: "+", carry: false, digits: 2,
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 2,
+                        title: "ຕັ້ງບັ້ງບວກ (ມີຈື່ • 10 ຂໍ້)",
+                        desc: "ເມື່ອຫຼັກໜ່ວຍຄົບ 10 ອັນ ຈະລວມເປັນແທ່ງ 10 ແລ້ວຍ້າຍໄປຫຼັກສິບ!",
+                        op: "+", carry: true, digits: 2,
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 3,
+                        title: "ຕັ້ງບັ້ງບວກເລກ 3 ຫຼັກ (10 ຂໍ້)",
+                        desc: "ທ້າທາຍການບວກເລກ 3 ຫຼັກ ດ້ວຍແຜ່ນ 100, ແທ່ງ 10 ແລະ ບລັອກ 1!",
+                        op: "+", carry: true, digits: 3,
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 4,
+                        title: "ຕັ້ງບັ້ງລົບ (ບໍ່ມີຢືມ • 10 ຂໍ້)",
+                        desc: "ລົບຈຳນວນບລັອກທາງລຸ່ມອອກຈາກທາງເທິງ!",
+                        op: "−", borrow: false, digits: 2,
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 5,
+                        title: "ຕັ້ງບັ້ງລົບ (ມີຢືມ • 10 ຂໍ້)",
+                        desc: "ແທ່ງ 10 ຈາກຫຼັກສິບ 1 ແທ່ງ ຈະຍ້າຍໄປຫຼັກໜ່ວຍ ແລ້ວແຕກອອກເປັນ 10 ກ້ອນ!",
+                        op: "−", borrow: true, digits: 2,
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 6,
+                        title: "ຕັ້ງບັ້ງລົບເລກ 3 ຫຼັກ (10 ຂໍ້)",
+                        desc: "ຢືມຈາກຫຼັກຮ້ອຍ ແລະ ຫຼັກສິບ ຕາມລຳດັບແລ້ວຄິດໄລ່!",
+                        op: "−", borrow: true, digits: 3,
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    }
+                ]
+            },
+            // 単元4：ການວັດແທກເນື້ອທີ່（長方形・正方形の面積と1cm²方眼マス作り・縦×横＆横×縦 両方正解）
+            {
+                id: 4,
+                title: "ການວັດແທກເນື້ອທີ່",
+                icon: "📏",
+                color: "emerald",
+                desc: "ສ້າງຮູບສີ່ແຈສາກດ້ວຍຕາຕະລາງ 1㎠ ແລະ ຄິດໄລ່ເນື້ອທີ່ດ້ວຍ ລວງຍາວ × ລວງກວ້າງ! (ບົດລະ 10 ຂໍ້)",
+                stages: [
+                    {
+                        id: 1,
+                        title: "ສ້າງຮູບສີ່ແຈສາກດ້ວຍຕາ 1㎠ (10 ຂໍ້)",
+                        desc: "1 ຕາ = 1㎠! ສ້າງຮູບສີ່ແຈໃຫ້ໄດ້ເນື້ອທີ່ຕາມທີ່ກຳນົດ!",
+                        mode: "builder",
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 2,
+                        title: "ວັດແທກເນື້ອທີ່ຮູບສີ່ແຈສາກ ແລະ ຈະຕຸລັດ (10 ຂໍ້)",
+                        desc: "ເບິ່ງຕາຕະລາງ ແລະ ຄວາມຍາວຂ້າງ ເພື່ອຊອກຫາເນື້ອທີ່! ຈະຄູນສະຫຼັບບ່ອນກັນກໍຖືກຄືກັນ!",
+                        mode: "measure",
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    }
+                ]
+            },
+            // 単元5：ຮູບເລຂາຄະນິດ ແລະ ການນຳໃຊ້ເນື້ອທີ່（L字型複合図形・ຮູບສີ່ແຈຂ້າງຂະໜານ・ຮູບສາມແຈ・ຮູບຄາງໝູ・ຮູບດອກຈັນ・ຮູບວົງມົນ）
+            {
+                id: 5,
+                title: "ຮູບເລຂາຄະນິດ ແລະ ການນຳໃຊ້ເນື້ອທີ່",
+                icon: "📐",
+                color: "sky",
+                desc: "ຊອກເນື້ອທີ່ຮູບຕົວ L, ຮູບສີ່ແຈຂ້າງຂະໜານ, ຮູບສາມແຈ, ຮູບຄາງໝູ ແລະ ຮູບວົງມົນ! (ບົດລະ 10 ຂໍ້)",
+                stages: [
+                    {
+                        id: 1,
+                        title: "ເນື້ອທີ່ຮູບຕົວ L ແລະ ຮູບປະສົມ (10 ຂໍ້)",
+                        desc: "ແບ່ງເປັນ 2 ຮູບສີ່ແຈແລ້ວບວກກັນ ຫຼື ເອົາຮູບໃຫຍ່ລົບສ່ວນທີ່ແຫວ່ງອອກ!",
+                        shapeType: "l_shape",
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 2,
+                        title: "ເນື້ອທີ່ຮູບສີ່ແຈຂ້າງຂະໜານ ແລະ ຮູບສາມແຈ (10 ຂໍ້)",
+                        desc: "ໃຊ້ພື້ນ ແລະ ລວງສູງ ເພື່ອຊອກຫາເນື້ອທີ່ຕາມສູດ!",
+                        shapeType: "para_tri",
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    },
+                    {
+                        id: 3,
+                        title: "ເນື້ອທີ່ຮູບຄາງໝູ, ຮູບດອກຈັນ ແລະ ຮູບວົງມົນ (10 ຂໍ້)",
+                        desc: "ນຳໃຊ້ສູດຊອກເນື້ອທີ່ຂອງຮູບເລຂາຄະນິດຕ່າງໆ!",
+                        shapeType: "advanced",
+                        levels: [{ id: 1, title: "ທ້າທາຍ 10 ຂໍ້", qCount: 10 }]
+                    }
+                ]
+            }
+        ];
+
+        /* ================================================================= */
+        /* 2. PROGRESS & STAR STORAGE                                        */
+        /* ================================================================= */
+        const STORAGE_KEY = 'sansuu_master_v2_stars';
+        let progressData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { stars: {} };
+
+        function saveProgress() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+            updateGlobalRoadmapUI();
+        }
+
+        function levelKey(u, s, l) { return `${u}-${s}-${l}`; }
+        function getLevelStars(u, s, l) { return progressData.stars[levelKey(u, s, l)] || 0; }
+        function setLevelStars(u, s, l, stars) {
+            const cur = getLevelStars(u, s, l);
+            if (stars > cur) progressData.stars[levelKey(u, s, l)] = stars;
+            saveProgress();
+        }
+
+        function getAllSequentialLevels() {
+            const list = [];
+            CURRICULUM.forEach(u => u.stages.forEach(s => s.levels.forEach(l => list.push({ u: u.id, s: s.id, l: l.id }))));
+            return list;
+        }
+
+        function getNextSequentialStep(u, s, l) {
+            const seq = getAllSequentialLevels();
+            const idx = seq.findIndex(x => x.u === u && x.s === s && x.l === l);
+            return (idx >= 0 && idx < seq.length - 1) ? seq[idx + 1] : null;
+        }
+
+        /* ================================================================= */
+        /* 3. NAVIGATION & ROUTER                                            */
+        /* ================================================================= */
+        const navState = { tier: 'home', unitId: 1, stageId: 1, levelId: 1 };
+        let m2TimerInterval = null;
+
+        function setScreenTier(tier, u = navState.unitId, s = navState.stageId, l = navState.levelId) {
+            if (m2TimerInterval) { clearInterval(m2TimerInterval); m2TimerInterval = null; }
+            navState.tier = tier;
+            navState.unitId = u;
+            navState.stageId = s;
+            navState.levelId = l;
+
+            ['screen-tier-home', 'screen-tier-unit', 'screen-tier-stage', 'screen-tier-play'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            const btnBack = document.getElementById('btn-nav-back');
+            const btnHome = document.getElementById('btn-nav-home');
+            const brandLogo = document.getElementById('brand-logo-btn');
+
+            if (tier === 'home') {
+                btnBack.classList.add('hidden'); btnBack.classList.remove('flex');
+                btnHome.classList.add('hidden'); btnHome.classList.remove('flex');
+                brandLogo.classList.remove('hidden');
+                const el = document.getElementById('screen-tier-home');
+                el.classList.remove('hidden'); el.classList.add('flex');
+                renderHomeScreen();
+            } else {
+                btnBack.classList.remove('hidden'); btnBack.classList.add('flex');
+                btnHome.classList.remove('hidden'); btnHome.classList.add('flex');
+                brandLogo.classList.add('hidden');
+
+                if (tier === 'unit') {
+                    const el = document.getElementById('screen-tier-unit');
+                    el.classList.remove('hidden'); el.classList.add('flex');
+                    renderUnitScreen(u);
+                } else if (tier === 'stage') {
+                    const el = document.getElementById('screen-tier-stage');
+                    el.classList.remove('hidden'); el.classList.add('flex');
+                    renderStageScreen(u, s);
+                } else if (tier === 'play') {
+                    const el = document.getElementById('screen-tier-play');
+                    el.classList.remove('hidden'); el.classList.add('flex');
+                    launchGameplay(u, s, l);
+                }
+            }
+            updateGlobalRoadmapUI();
+        }
+
+        function navigateToHome() { setScreenTier('home'); }
+        function navigateBack() {
+            if (navState.tier === 'play') {
+                const unit = CURRICULUM.find(x => x.id === navState.unitId);
+                const stage = unit.stages.find(x => x.id === navState.stageId);
+                if (stage.levels.length > 1) setScreenTier('stage', navState.unitId, navState.stageId);
+                else setScreenTier('unit', navState.unitId);
+            } else if (navState.tier === 'stage') {
+                setScreenTier('unit', navState.unitId);
+            } else if (navState.tier === 'unit') {
+                setScreenTier('home');
+            }
+        }
+
+        function updateGlobalRoadmapUI() {
+            const seq = getAllSequentialLevels();
+            const clearedCount = seq.filter(x => getLevelStars(x.u, x.s, x.l) > 0).length;
+            const pct = Math.round((clearedCount / seq.length) * 100);
+            document.getElementById('global-progress-fill').style.width = `${pct}%`;
+            document.getElementById('global-progress-percent').textContent = `${pct}%`;
+
+            const bcEl = document.getElementById('roadmap-breadcrumbs');
+            const unit = CURRICULUM.find(x => x.id === navState.unitId);
+            const stage = unit?.stages.find(x => x.id === navState.stageId);
+            const level = stage?.levels.find(x => x.id === navState.levelId);
+
+            let html = `<button onclick="navigateToHome()" class="px-2 py-0.5 rounded-md transition ${navState.tier === 'home' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'}">🏠 ໜ້າຫຼັກ</button>`;
+            if (navState.tier !== 'home' && unit) {
+                html += `<span class="text-slate-500">▶</span><button onclick="setScreenTier('unit', ${unit.id})" class="px-2 py-0.5 rounded-md transition ${navState.tier === 'unit' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'}">${unit.icon} ບົດທີ ${unit.id}</button>`;
+            }
+            if ((navState.tier === 'stage' || navState.tier === 'play') && stage) {
+                html += `<span class="text-slate-500">▶</span><button onclick="${stage.levels.length > 1 ? `setScreenTier('stage', ${unit.id}, ${stage.id})` : `setScreenTier('unit', ${unit.id})`}" class="px-2 py-0.5 rounded-md transition ${navState.tier === 'stage' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'}">ດ່ານ ${stage.id}</button>`;
+            }
+            if (navState.tier === 'play' && level) {
+                html += `<span class="text-slate-500">▶</span><span class="px-2 py-0.5 rounded-md bg-rose-500 text-white">${level.title}</span>`;
+            }
+            bcEl.innerHTML = html;
+
+            const pillsEl = document.getElementById('roadmap-unit-pills');
+            pillsEl.innerHTML = CURRICULUM.map(u => {
+                let total = 0, done = 0;
+                u.stages.forEach(s => s.levels.forEach(l => { total++; if (getLevelStars(u.id, s.id, l.id) > 0) done++; }));
+                const isCurrent = navState.tier !== 'home' && navState.unitId === u.id;
+                const style = done === total
+                    ? "bg-emerald-500/25 text-emerald-300 border-emerald-500/50"
+                    : (isCurrent ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-700/80 text-slate-200 border-slate-600");
+                return `<button onclick="setScreenTier('unit', ${u.id})" class="px-2 py-0.5 rounded-full border text-[11px] font-black transition hover:opacity-90 ${style}">${u.icon} ບົດ ${u.id} (${done}/${total})</button>`;
+            }).join('');
+        }
+
+        function renderHomeScreen() {
+            const grid = document.getElementById('home-units-grid');
+            grid.innerHTML = '';
+            const colorMap = {
+                rose: { border: 'border-rose-300', bg: 'bg-rose-500', badge: 'bg-rose-100 text-rose-700' },
+                amber: { border: 'border-amber-300', bg: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800' },
+                violet: { border: 'border-violet-300', bg: 'bg-violet-600', badge: 'bg-violet-100 text-violet-700' },
+                emerald: { border: 'border-emerald-300', bg: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-700' },
+                sky: { border: 'border-sky-300', bg: 'bg-sky-500', badge: 'bg-sky-100 text-sky-700' }
+            };
+
+            CURRICULUM.forEach((unit, idx) => {
+                const c = colorMap[unit.color] || colorMap.sky;
+                let total = 0, done = 0, starSum = 0;
+                unit.stages.forEach(s => s.levels.forEach(l => {
+                    total++;
+                    const st = getLevelStars(unit.id, s.id, l.id);
+                    if (st > 0) done++;
+                    starSum += st;
+                }));
+
+                const card = document.createElement('div');
+                const spanFull = (idx === CURRICULUM.length - 1 && CURRICULUM.length % 2 === 1) ? 'md:col-span-2' : '';
+                card.className = `${spanFull} bounce-hover bg-white/95 rounded-3xl p-5 shadow-lg border-4 ${c.border} cursor-pointer transition`;
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl ${c.bg} text-white text-3xl flex items-center justify-center font-black shadow-md shrink-0">
+                            ${unit.icon}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${c.badge}">ບົດທີ ${unit.id}</span>
+                                <span class="text-xs font-black text-amber-600">⭐ ${starSum} / ${total * 3}</span>
+                                <span class="text-xs font-bold text-slate-500">(ຜ່ານ ${done}/${total})</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-black text-slate-800 mt-1 truncate">${unit.title}</h2>
+                            <p class="text-xs text-slate-600 font-bold mt-0.5">${unit.desc}</p>
+                        </div>
+                        <div class="text-xl text-slate-400 shrink-0"><i class="fa-solid fa-chevron-right"></i></div>
+                    </div>
+                `;
+                card.onclick = () => { sfx.pop(); setScreenTier('unit', unit.id); };
+                grid.appendChild(card);
+            });
+        }
+
+        function renderUnitScreen(unitId) {
+            const unit = CURRICULUM.find(x => x.id === unitId);
+            document.getElementById('unit-screen-badge').textContent = `ບົດທີ ${unit.id}`;
+            document.getElementById('unit-screen-title').textContent = `${unit.icon} ${unit.title}`;
+            document.getElementById('unit-screen-desc').textContent = unit.desc;
+
+            const grid = document.getElementById('unit-stages-grid');
+            grid.innerHTML = '';
+
+            unit.stages.forEach(stage => {
+                const doneCount = stage.levels.filter(l => getLevelStars(unitId, stage.id, l.id) > 0).length;
+                const totalStars = stage.levels.reduce((acc, l) => acc + getLevelStars(unitId, stage.id, l.id), 0);
+
+                const card = document.createElement('div');
+                card.className = `bounce-hover rounded-3xl p-5 border-4 shadow-md flex flex-col justify-between space-y-4 cursor-pointer transition ${
+                    doneCount === stage.levels.length ? 'bg-emerald-50/95 border-emerald-400' : 'bg-white border-indigo-300'
+                }`;
+                card.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">ດ່ານ ${stage.id}</span>
+                            <span class="text-sm font-black text-amber-500">⭐ ${totalStars} / ${stage.levels.length * 3}</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-black text-slate-800">${stage.title}</h3>
+                        <p class="text-xs font-bold text-slate-500">${stage.desc}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-black">
+                        <span class="text-slate-600">ສຳເລັດ: ${doneCount} / ${stage.levels.length}</span>
+                        <span class="text-indigo-600">ເລີ່ມເລີຍ ▶</span>
+                    </div>
+                `;
+                card.onclick = () => {
+                    sfx.pop();
+                    if (stage.levels.length > 1) setScreenTier('stage', unitId, stage.id);
+                    else setScreenTier('play', unitId, stage.id, 1);
+                };
+                grid.appendChild(card);
+            });
+        }
+
+        function renderStageScreen(unitId, stageId) {
+            const unit = CURRICULUM.find(x => x.id === unitId);
+            const stage = unit.stages.find(x => x.id === stageId);
+            document.getElementById('stage-screen-unit-badge').textContent = `ບົດທີ ${unit.id}：${unit.title}`;
+            document.getElementById('stage-screen-stage-badge').textContent = `ດ່ານ ${stage.id}`;
+            document.getElementById('stage-screen-title').textContent = stage.title;
+            document.getElementById('stage-screen-desc').textContent = stage.desc;
+
+            const grid = document.getElementById('stage-levels-grid');
+            grid.innerHTML = '';
+
+            stage.levels.forEach(level => {
+                const stars = getLevelStars(unitId, stageId, level.id);
+                const starStr = stars > 0 ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '☆☆☆';
+                const btn = document.createElement('button');
+                btn.className = `bounce-hover rounded-3xl p-5 border-4 shadow-md flex flex-col items-center justify-center gap-2 text-center transition ${
+                    stars > 0 ? 'bg-emerald-50 border-emerald-400 text-emerald-950' : 'bg-gradient-to-b from-amber-300 to-amber-400 border-amber-500 text-slate-900'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-2xl tracking-wider">${starStr}</span>
+                    <span class="text-sm sm:text-base font-black">${level.title}</span>
+                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/80 text-slate-800">
+                        ${stars > 0 ? 'ລອງໃໝ່ອີກຄັ້ງ!' : 'ເລີ່ມຕົ້ນ!'}
+                    </span>
+                `;
+                btn.onclick = () => { sfx.pop(); setScreenTier('play', unitId, stageId, level.id); };
+                grid.appendChild(btn);
+            });
+        }
+
+        /* ================================================================= */
+        /* 4. GAMEPLAY LAUNCHER & CLEAR MODAL                                */
+        /* ================================================================= */
+        let pendingNextStep = null;
+
+        function launchGameplay(u, s, l) {
+            ['play-module-1', 'play-module-2', 'play-module-3', 'play-module-4', 'play-module-5'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            const unit = CURRICULUM.find(x => x.id === u);
+            const stage = unit.stages.find(x => x.id === s);
+            const level = stage.levels.find(x => x.id === l);
+
+            const mod = document.getElementById(`play-module-${u}`);
+            mod.classList.remove('hidden');
+            mod.classList.add('flex');
+
+            if (u === 1) m1StartSession(stage, level);
+            else if (u === 2) m2StartSession(stage, level);
+            else if (u === 3) m3hStartSession(stage, level);
+            else if (u === 4) m4aStartSession(stage, level);
+            else if (u === 5) m5StartSession(stage, level);
+        }
+
+        function triggerStageClear(u, s, l, earnedStars = 3, customDesc = "") {
+            setLevelStars(u, s, l, earnedStars);
+            sfx.correct();
+            try { confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } }); } catch (e) {}
+
+            pendingNextStep = getNextSequentialStep(u, s, l);
+            document.getElementById('clear-modal-stars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+            document.getElementById('clear-modal-badge').textContent = `ຜ່ານ ບົດທີ ${u} - ດ່ານ ${s} ແລ້ວ!`;
+            document.getElementById('clear-modal-title').textContent = `🎉 ເກັ່ງຫຼາຍ! ໄດ້ຮັບ ${earnedStars} ດາວ!`;
+            document.getElementById('clear-modal-desc').textContent = customDesc || "ຕອບຖືກໝົດທຸກຂໍ້ແລ້ວ ເກັ່ງຫຼາຍ!";
+            document.getElementById('btn-clear-next').textContent = pendingNextStep ? "ໄປດ່ານຕໍ່ໄປ! ▶" : "🏠 ໜ້າຫຼັກ もどる";
+            document.getElementById('modal-level-clear').classList.remove('hidden');
+        }
+
+        function closeLevelClearModal() { document.getElementById('modal-level-clear').classList.add('hidden'); }
+        function handleClearNextAction() {
+            closeLevelClearModal();
+            if (!pendingNextStep) { navigateToHome(); return; }
+            setScreenTier('play', pendingNextStep.u, pendingNextStep.s, pendingNextStep.l);
+        }
+
+        /* ================================================================= */
+        /* 5. MODULE 1: 単元1 さくらんぼ計算（斜め楕ຮູບວົງມົນ10まとまり＆色同期）     */
+        /* ================================================================= */
+        const m1State = {
+            mode: 'add',
+            questions: [],
+            qIdx: 0,
+            step: 1,
+            locked: false
+        };
+
+        function m1BuildUniqueQuestions(mode, count) {
+            const pool = [];
+            if (mode === 'add') {
+                for (let left = 6; left <= 9; left++) {
+                    for (let right = 2; right <= 9; right++) {
+                        if (left + right > 10) {
+                            const need = 10 - left;
+                            const rem = right - need;
+                            if (rem >= 1) pool.push({ left, right, need, rem, ans: left + right });
+                        }
+                    }
+                }
+            } else {
+                for (let left = 11; left <= 18; left++) {
+                    const ones = left - 10;
+                    for (let right = ones + 1; right <= 9; right++) {
+                        pool.push({ left, right, ones, remFrom10: 10 - right, ans: left - right });
+                    }
+                }
+            }
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            return pool.slice(0, count);
+        }
+
+        function m1StartSession(stage, level) {
+            m1State.mode = stage.mode;
+            m1State.questions = m1BuildUniqueQuestions(stage.mode, level.qCount || 10);
+            m1State.qIdx = 0;
+            document.getElementById('m1-mode-pill').textContent = stage.title;
+            m1LoadQuestion();
+        }
+
+        function m1LoadQuestion() {
+            m1State.step = 1;
+            m1State.locked = false;
+            const total = m1State.questions.length;
+            const cur = m1State.qIdx + 1;
+            document.getElementById('m1-score-count').textContent = `ຂໍ້ທີ ${cur} / ${total}`;
+            document.getElementById('m1-progress-bar-fill').style.width = `${((cur - 1) / total) * 100}%`;
+
+            document.getElementById('m1-step-badge-1').className = "px-3 py-1 rounded-full bg-rose-500 text-white font-black text-xs shadow";
+            document.getElementById('m1-step-badge-2').className = "px-3 py-1 rounded-full bg-slate-200 text-slate-500 font-black text-xs";
+
+            const q = m1State.questions[m1State.qIdx];
+            const addDiag = document.getElementById('m1-add-diagram');
+            const subDiag = document.getElementById('m1-sub-diagram');
+
+            if (m1State.mode === 'add') {
+                addDiag.classList.remove('hidden'); addDiag.classList.add('flex');
+                subDiag.classList.add('hidden'); subDiag.classList.remove('flex');
+
+                document.getElementById('m1-add-left').textContent = q.left;
+                document.getElementById('m1-add-right').textContent = q.right;
+                const slotA = document.getElementById('m1-add-slot-a');
+                const slotB = document.getElementById('m1-add-slot-b');
+                slotA.textContent = '?';
+                slotB.textContent = '?';
+                slotA.className = "absolute w-[52px] h-[52px] rounded-full border-4 border-dashed border-emerald-500 bg-white flex items-center justify-center text-2xl font-black text-emerald-700 shadow z-10";
+                slotB.className = "absolute w-[52px] h-[52px] rounded-full border-4 border-dashed border-amber-500 bg-white flex items-center justify-center text-2xl font-black text-amber-700 shadow z-10";
+                document.getElementById('m1-add-ans-box').textContent = '?';
+                document.getElementById('m1-add-ans-box').className = "absolute w-16 h-16 rounded-2xl border-4 border-slate-300 bg-slate-50 text-3xl sm:text-4xl font-black flex items-center justify-center text-slate-800 shadow-inner z-10";
+                document.getElementById('m1-make10-oval-group').classList.add('hidden');
+                document.getElementById('m1-instruction-text').textContent = `ເພື່ອເຮັດໃຫ້ «${q.left}» ສີຂຽວຄົບ 10, ໃຫ້ແຍກ «${q.right}» ເບື້ອງຂວາເປັນ 2 ສ່ວນ!`;
+
+                m1RenderAddBallsStep1(q);
+                m1RenderSplitChoices(q.right, [q.need, q.rem]);
+            } else {
+                subDiag.classList.remove('hidden'); subDiag.classList.add('flex');
+                addDiag.classList.add('hidden'); addDiag.classList.remove('flex');
+
+                document.getElementById('m1-sub-left').textContent = q.left;
+                document.getElementById('m1-sub-right').textContent = q.right;
+                document.getElementById('m1-sub-slot-10').textContent = '?';
+                document.getElementById('m1-sub-slot-rem').textContent = '?';
+                document.getElementById('m1-sub-slot-10').className = "w-14 h-14 rounded-full border-4 border-dashed border-emerald-500 bg-emerald-50 flex items-center justify-center text-xl sm:text-2xl font-black text-emerald-700 shadow";
+                document.getElementById('m1-sub-slot-rem').className = "w-14 h-14 rounded-full border-4 border-dashed border-sky-400 bg-white flex items-center justify-center text-xl sm:text-2xl font-black text-sky-600 shadow";
+                document.getElementById('m1-sub-ans-box').textContent = '?';
+                document.getElementById('m1-sub-ans-box').className = "w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-slate-300 bg-slate-50 flex items-center justify-center text-slate-800 shadow-inner";
+                document.getElementById('m1-sub-10-badge').classList.add('hidden');
+                document.getElementById('m1-instruction-text').textContent = `ແຍກຕົວຕັ້ງລົບ «${q.left}» ອອກເປັນ «10» ແລະ «ຫົວໜ່ວຍ»!`;
+
+                m1RenderSubBallsStep1(q);
+                m1RenderSplitChoices(q.left, [10, q.ones]);
+            }
+            startQuestionTimer();
+        }
+
+        // Ten-Frame Ball Renderer (Color-Synchronized with Cherry Circles!)
+        function m1CreateTenFrameHTML(filledCount, movedBallCount = 0, label = "", removedCount = 0) {
+            let cells = '';
+            for (let i = 0; i < 10; i++) {
+                if (i < filledCount) {
+                    const isRemoved = removedCount > 0 && i >= (filledCount - removedCount);
+                    if (isRemoved) {
+                        cells += `<div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-dashed border-rose-300 bg-rose-50 flex items-center justify-center text-rose-400 text-xs font-black">✕</div>`;
+                    } else if (i >= filledCount - movedBallCount) {
+                        // Moved balls from left cherry circle -> Emerald green with bright ring (same green 10-group!)
+                        cells += `<div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-400 border-2 border-emerald-900 ring-2 ring-emerald-200 shadow-sm"></div>`;
+                    } else {
+                        // Base 10-group balls -> Emerald green (matches left operand green box!)
+                        cells += `<div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-500 border-2 border-emerald-800 shadow-sm"></div>`;
+                    }
+                } else {
+                    cells += `<div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-dashed border-emerald-300 bg-white/80"></div>`;
+                }
+            }
+            return `
+                <div class="border-2 ${filledCount === 10 && removedCount === 0 ? 'border-emerald-600 bg-emerald-50' : 'border-emerald-300 bg-emerald-50/40'} rounded-2xl p-2 flex flex-col items-center">
+                    ${label ? `<span class="text-[11px] font-black text-emerald-950 mb-1">${label}</span>` : ''}
+                    <div class="grid grid-cols-5 gap-1.5">${cells}</div>
+                </div>
+            `;
+        }
+
+        function m1CreateLooseBallsHTML(count, colorClass = "bg-amber-400 border-amber-700", label = "", splitHighlightFirstN = 0) {
+            let balls = '';
+            for (let i = 0; i < count; i++) {
+                const cls = (splitHighlightFirstN > 0 && i < splitHighlightFirstN)
+                    ? "bg-emerald-400 border-emerald-800"
+                    : colorClass;
+                balls += `<div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full ${cls} border-2 shadow-sm"></div>`;
+            }
+            return `
+                <div class="bg-amber-50/70 border-2 border-amber-300 rounded-2xl p-2 flex flex-col items-center">
+                    ${label ? `<span class="text-[11px] font-black text-amber-950 mb-1">${label}</span>` : ''}
+                    <div class="grid grid-cols-5 gap-1.5 min-h-[28px]">${balls}</div>
+                </div>
+            `;
+        }
+
+        function m1RenderAddBallsStep1(q) {
+            document.getElementById('m1-visual-caption').textContent = `ກອບສີຂຽວເບື້ອງຊ້າຍມີ ${q.left} ໜ່ວຍ, ເບື້ອງຂວາມີ ${q.right} ໜ່ວຍ! ອີກ ${q.need} ໜ່ວຍຈະຄົບ 10!`;
+            document.getElementById('m1-visual-balls-container').innerHTML = `
+                ${m1CreateTenFrameHTML(q.left, 0, `ຊ້າຍ: ${q.left} ໜ່ວຍ (ອີກ ${q.need} ຈະຄົບ 10!)`)}
+                <span class="text-2xl font-black text-slate-500">＋</span>
+                ${m1CreateLooseBallsHTML(q.right, "bg-amber-400 border-amber-700", `ຂວາ: ${q.right} ໜ່ວຍ`)}
+            `;
+        }
+
+        function m1RenderAddBallsStep2(q) {
+            document.getElementById('m1-visual-caption').textContent = `ຍ້າຍສີຂຽວ ${q.need} ໜ່ວຍມາໄດ້ «ກຸ່ມລະ 10» ແລ້ວ! ລວມກັບສີເຫຼືອງທີ່ເຫຼືອ ${q.rem} ໜ່ວຍ ເປັນເທົ່າໃດ?`;
+            document.getElementById('m1-visual-balls-container').innerHTML = `
+                ${m1CreateTenFrameHTML(10, q.need, `✨ ກຸ່ມລະ 10 (${q.left}＋${q.need}＝10)`)}
+                <span class="text-2xl font-black text-emerald-600">＋</span>
+                ${m1CreateLooseBallsHTML(q.rem, "bg-amber-400 border-amber-700", `ສີເຫຼືອງທີ່ເຫຼືອ: ${q.rem} ໜ່ວຍ`)}
+            `;
+        }
+
+        function m1RenderSubBallsStep1(q) {
+            document.getElementById('m1-visual-caption').textContent = `ເອົາໝາກບານ ${q.left} ໜ່ວຍ (ກຸ່ມ 10 ສີຂຽວ ແລະ ສີຟ້າ ${q.ones} ໜ່ວຍ) ລົບອອກ ${q.right} ໜ່ວຍ!`;
+            document.getElementById('m1-visual-balls-container').innerHTML = `
+                ${m1CreateTenFrameHTML(10, 0, `ກຸ່ມລະ 10 ສີຂຽວ (10 ໜ່ວຍ)`)}
+                <span class="text-xl font-black text-slate-500">ແລະ</span>
+                ${m1CreateLooseBallsHTML(q.ones, "bg-sky-500 border-sky-800", `ຫົວໜ່ວຍສີຟ້າ: ${q.ones} ໜ່ວຍ`)}
+            `;
+        }
+
+        function m1RenderSubBallsStep2(q) {
+            document.getElementById('m1-visual-caption').textContent = `ເອົາ 10 ສີຂຽວລົບອອກ ${q.right} ໜ່ວຍ ຈະເຫຼືອ ${q.remFrom10} ໜ່ວຍ! ລວມກັບສີຟ້າ ${q.ones} ໜ່ວຍ!`;
+            document.getElementById('m1-visual-balls-container').innerHTML = `
+                ${m1CreateTenFrameHTML(10, 0, `10 − ${q.right} ＝ ເຫຼືອ ${q.remFrom10} ໜ່ວຍ`, q.right)}
+                <span class="text-2xl font-black text-emerald-600">＋</span>
+                ${m1CreateLooseBallsHTML(q.ones, "bg-sky-500 border-sky-800", `ຫົວໜ່ວຍສີຟ້າ: ${q.ones} ໜ່ວຍ`)}
+            `;
+        }
+
+        // Duplicate-free Choice Generator (prevents [1,6] and [6,1] from both appearing!)
+        function m1RenderSplitChoices(totalNum, correctPair) {
+            const pairContainer = document.getElementById('m1-cherry-pair-options');
+            const finalContainer = document.getElementById('m1-final-answer-options');
+            pairContainer.classList.remove('hidden'); pairContainer.classList.add('flex');
+            finalContainer.classList.add('hidden'); finalContainer.classList.remove('flex');
+            pairContainer.innerHTML = '';
+
+            const [cA, cB] = correctPair;
+            const candidates = [[cA, cB]];
+            const usedUnorderedKeys = new Set([`${Math.min(cA, cB)}-${Math.max(cA, cB)}`]);
+
+            const validSplits = [];
+            for (let a = 1; a < totalNum; a++) {
+                const b = totalNum - a;
+                const uKey = `${Math.min(a, b)}-${Math.max(a, b)}`;
+                if (!usedUnorderedKeys.has(uKey)) {
+                    validSplits.push([a, b]);
+                    usedUnorderedKeys.add(uKey);
+                }
+            }
+            validSplits.sort(() => Math.random() - 0.5);
+            while (candidates.length < 3 && validSplits.length > 0) {
+                candidates.push(validSplits.pop());
+            }
+
+            let attempt = 1;
+            while (candidates.length < 3 && attempt < 20) {
+                const fA = Math.max(1, cA + attempt);
+                const fB = Math.max(1, totalNum - fA + 1);
+                const uKey = `${Math.min(fA, fB)}-${Math.max(fA, fB)}`;
+                if (!usedUnorderedKeys.has(uKey)) {
+                    usedUnorderedKeys.add(uKey);
+                    candidates.push([fA, fB]);
+                }
+                attempt++;
+            }
+
+            candidates.sort(() => Math.random() - 0.5);
+
+            candidates.forEach(pair => {
+                const btn = document.createElement('button');
+                btn.className = "bounce-hover bg-gradient-to-b from-rose-100 to-rose-200 hover:from-rose-200 hover:to-rose-300 border-4 border-rose-400 rounded-2xl px-5 py-2.5 flex items-center gap-3 shadow-md";
+                btn.innerHTML = `
+                    <div class="w-11 h-11 rounded-full bg-white text-emerald-700 border-2 border-emerald-500 font-black text-xl flex items-center justify-center shadow-inner">${pair[0]}</div>
+                    <span class="text-rose-500 font-black">ແລະ</span>
+                    <div class="w-11 h-11 rounded-full bg-white text-amber-700 border-2 border-amber-500 font-black text-xl flex items-center justify-center shadow-inner">${pair[1]}</div>
+                `;
+                btn.onclick = () => m1HandleSplitChoice(pair[0] === cA && pair[1] === cB);
+                pairContainer.appendChild(btn);
+            });
+        }
+
+        function m1HandleSplitChoice(isCorrect) {
+            if (m1State.locked || m1State.step !== 1) return;
+            const panel = document.getElementById('m1-choice-panel');
+            if (!isCorrect) {
+                const q = m1State.questions[m1State.qIdx];
+                sendPlayLog({
+                    unitName: "単元1: ການບວກມີຈື່ ແລະ ການລົບມີຢືມ",
+                    stageName: m1State.mode === 'add' ? "たし算（ステップ1:分解）" : "ひき算（ステップ1:分解）",
+                    questionText: `${q.left} ${m1State.mode === 'add' ? '+' : '-'} ${q.right}`,
+                    isCorrect: false
+                });
+                sfx.wrong();
+                panel.classList.remove('animate-shake'); void panel.offsetWidth; panel.classList.add('animate-shake');
+                return;
+            }
+
+            sfx.correct();
+            m1State.step = 2;
+            document.getElementById('m1-step-badge-1').className = "px-3 py-1 rounded-full bg-emerald-500 text-white font-black text-xs";
+            document.getElementById('m1-step-badge-2').className = "px-3 py-1 rounded-full bg-rose-500 text-white font-black text-xs shadow";
+
+            const q = m1State.questions[m1State.qIdx];
+            if (m1State.mode === 'add') {
+                const slotA = document.getElementById('m1-add-slot-a');
+                const slotB = document.getElementById('m1-add-slot-b');
+                slotA.textContent = q.need;
+                slotB.textContent = q.rem;
+                // Left cherry matches Green 10-group; Right cherry matches Amber remainder!
+                slotA.className = "absolute w-[52px] h-[52px] rounded-full border-4 border-emerald-700 bg-emerald-500 text-white flex items-center justify-center text-2xl font-black shadow-lg scale-105 z-10";
+                slotB.className = "absolute w-[52px] h-[52px] rounded-full border-4 border-amber-600 bg-amber-400 text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg z-10";
+                // Reveal diagonal SVG oval enclosing ONLY Left Number & Left Cherry Circle!
+                document.getElementById('m1-make10-oval-group').classList.remove('hidden');
+                document.getElementById('m1-instruction-text').textContent = `ໃນວົງສີຂຽວ «${q.left} ກັບ ${q.need} ເປັນ 10»! 10 ກັບສີເຫຼືອງ ${q.rem} ເປັນເທົ່າໃດ?`;
+                m1RenderAddBallsStep2(q);
+            } else {
+                const slot10 = document.getElementById('m1-sub-slot-10');
+                const slotRem = document.getElementById('m1-sub-slot-rem');
+                slot10.textContent = 10;
+                slotRem.textContent = q.ones;
+                slot10.className = "w-14 h-14 rounded-full border-4 border-emerald-600 bg-emerald-500 text-white flex items-center justify-center text-xl sm:text-2xl font-black shadow-lg scale-105";
+                slotRem.className = "w-14 h-14 rounded-full border-4 border-sky-600 bg-sky-500 text-white flex items-center justify-center text-xl sm:text-2xl font-black shadow-lg";
+                document.getElementById('m1-sub-10-badge').classList.remove('hidden');
+                document.getElementById('m1-instruction-text').textContent = `ສີຂຽວ 10 − ${q.right} ＝ ${q.remFrom10}! ເອົາ ${q.remFrom10} ທີ່ເຫຼືອ ລວມກັບສີຟ້າ ${q.ones} ເປັນເທົ່າໃດ?`;
+                m1RenderSubBallsStep2(q);
+            }
+
+            m1RenderFinalChoices(q.ans);
+        }
+
+        function m1RenderFinalChoices(correctAns) {
+            const pairContainer = document.getElementById('m1-cherry-pair-options');
+            const finalContainer = document.getElementById('m1-final-answer-options');
+            pairContainer.classList.add('hidden'); pairContainer.classList.remove('flex');
+            finalContainer.classList.remove('hidden'); finalContainer.classList.add('flex');
+            finalContainer.innerHTML = '';
+
+            const choices = [correctAns];
+            while (choices.length < 4) {
+                const delta = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                const cand = correctAns + delta;
+                if (cand > 0 && !choices.includes(cand)) choices.push(cand);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = "bounce-hover w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 border-4 border-amber-500 text-slate-950 rounded-2xl font-black text-3xl shadow-md flex items-center justify-center";
+                btn.textContent = val;
+                btn.onclick = () => m1HandleFinalChoice(val === correctAns);
+                finalContainer.appendChild(btn);
+            });
+        }
+
+        function m1HandleFinalChoice(isCorrect) {
+            if (m1State.locked || m1State.step !== 2) return;
+            const panel = document.getElementById('m1-choice-panel');
+            const q = m1State.questions[m1State.qIdx];
+            sendPlayLog({
+                unitName: "単元1: ການບວກມີຈື່ ແລະ ການລົບມີຢືມ",
+                stageName: m1State.mode === 'add' ? "ການບວກມີຈື່" : "ການລົບມີຢືມ",
+                questionText: `${q.left} ${m1State.mode === 'add' ? '+' : '-'} ${q.right}`,
+                isCorrect: isCorrect
+            });
+            if (!isCorrect) {
+                sfx.wrong();
+                panel.classList.remove('animate-shake'); void panel.offsetWidth; panel.classList.add('animate-shake');
+                return;
+            }
+
+            m1State.locked = true;
+            sfx.correct();
+            if (m1State.mode === 'add') {
+                const ansBox = document.getElementById('m1-add-ans-box');
+                ansBox.textContent = q.ans;
+                ansBox.className = "absolute w-16 h-16 rounded-2xl border-4 border-emerald-500 bg-emerald-500 text-white text-3xl sm:text-4xl font-black flex items-center justify-center shadow-lg scale-110 z-10";
+            } else {
+                const ansBox = document.getElementById('m1-sub-ans-box');
+                ansBox.textContent = q.ans;
+                ansBox.className = "w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-4 border-emerald-500 bg-emerald-500 text-white flex items-center justify-center shadow-lg scale-110";
+            }
+
+            setTimeout(() => {
+                m1State.qIdx++;
+                if (m1State.qIdx >= m1State.questions.length) {
+                    document.getElementById('m1-progress-bar-fill').style.width = '100%';
+                    triggerStageClear(navState.unitId, navState.stageId, navState.levelId, 3, "ຜ່ານທັງ 10 ຂໍ້ແລ້ວ!\nເຈົ້າເກັ່ງເລື່ອງ «ກຸ່ມລະ 10» ຫຼາຍ!");
+                } else {
+                    m1LoadQuestion();
+                }
+            }, 650);
+        }
+
+        function m1ShowHint() {
+            sfx.pop();
+            const q = m1State.questions[m1State.qIdx];
+            if (m1State.mode === 'add') {
+                showGlobalFeedback({
+                    icon: "🍒",
+                    title: "さくらんぼ計算のຄຳໃບ້",
+                    message: `«${q.left}» ເບື້ອງຊ້າຍ ຕ້ອງການອີກ «${q.need}» ຈຶ່ງຈະຄົບ 10!\nສະນັ້ນ ໃຫ້ແຍກ «${q.right}» ເບື້ອງຂວາເປັນ «${q.need} ກັບ ${q.rem}»!\n«10» ສີຂຽວ ລວມກັບ «${q.rem}» ສີເຫຼືອງ ຄຳຕອບແມ່ນ «${q.ans}».`
+                });
+            } else {
+                showGlobalFeedback({
+                    icon: "🍒",
+                    title: "くりさがりのຄຳໃບ້",
+                    message: `ແຍກ «${q.left}» ເປັນ «10 ກັບ ${q.ones}»!\nກ່ອນອື່ນເອົາ 10 ສີຂຽວລົບ ${q.right} ຈະເຫຼືອ «${q.remFrom10}».\nເອົາ ${q.remFrom10} ທີ່ເຫຼືອ ບວກກັບ ${q.ones} ສີຟ້າ ຈະໄດ້ «${q.ans}»!`
+                });
+            }
+        }
+
+        /* ================================================================= */
+        /* 6. MODULE 2: 単元2 ສູດຄູນ（5個折り返し・段別・2分タイマー）     */
+        /* ================================================================= */
+        const m2State = {
+            stageType: 'concept',
+            questions: [],
+            qIdx: 0,
+            conceptSlot: 'a',
+            conceptVals: { a: '', b: '', res: '' },
+            numpadVal: '',
+            startTime: 0,
+            elapsedSec: 0,
+            timeLimit: 120
+        };
+
+        function m2StartSession(stage, level) {
+            m2State.stageType = stage.type;
+            m2State.qIdx = 0;
+
+            const conceptView = document.getElementById('m2-view-concept');
+            const quizView = document.getElementById('m2-view-quiz');
+            const timerPanel = document.getElementById('m2-timer-panel');
+
+            document.getElementById('m2-play-badge').textContent = level.title;
+
+            if (stage.type === 'concept') {
+                conceptView.classList.remove('hidden');
+                quizView.classList.add('hidden');
+                timerPanel.classList.add('hidden');
+                m2State.questions = m2BuildUniquePairs(2, 6, 2, 5, level.qCount || 10);
+                m2LoadConceptQuestion();
+            } else if (stage.type === 'dan_select') {
+                conceptView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                timerPanel.classList.add('hidden');
+                const dan = level.dan;
+                m2State.questions = Array.from({ length: 9 }, (_, i) => ({ a: dan, b: i + 1, ans: dan * (i + 1) }));
+                m2LoadQuizQuestion();
+            } else {
+                conceptView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                timerPanel.classList.remove('hidden');
+                m2State.questions = m2BuildUniquePairs(2, 9, 2, 9, level.qCount || 10);
+                m2State.timeLimit = level.timeLimit || 120;
+                m2State.startTime = Date.now();
+                m2State.elapsedSec = 0;
+                m2StartTimer();
+                m2LoadQuizQuestion();
+            }
+        }
+
+        function m2BuildUniquePairs(minA, maxA, minB, maxB, count) {
+            const all = [];
+            for (let a = minA; a <= maxA; a++) {
+                for (let b = minB; b <= maxB; b++) {
+                    all.push({ a, b, ans: a * b });
+                }
+            }
+            for (let i = all.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [all[i], all[j]] = [all[j], all[i]];
+            }
+            return all.slice(0, count);
+        }
+
+        function m2RenderPlatesHTML(perPlate, plateCount, emoji = "🍎") {
+            let html = '';
+            for (let p = 0; p < plateCount; p++) {
+                let items = '';
+                for (let i = 0; i < perPlate; i++) {
+                    items += `<span class="text-base sm:text-lg leading-none">${emoji}</span>`;
+                }
+                html += `
+                    <div class="bg-white border-2 border-amber-400 rounded-2xl px-2.5 py-2 shadow-sm flex flex-col items-center">
+                        <div class="grid grid-cols-5 gap-1">${items}</div>
+                        <span class="text-[10px] font-black text-slate-400 mt-1">${perPlate} ໜ່ວຍ</span>
+                    </div>
+                `;
+            }
+            return html;
+        }
+
+        function m2LoadConceptQuestion() {
+            const total = m2State.questions.length;
+            const q = m2State.questions[m2State.qIdx];
+            document.getElementById('m2-play-level-badge').textContent = `ຂໍ້ທີ ${m2State.qIdx + 1} / ${total}`;
+            document.getElementById('m2-concept-plates').innerHTML = m2RenderPlatesHTML(q.a, q.b, "🍎");
+
+            m2State.conceptVals = { a: '', b: '', res: '' };
+            m2SelectConceptSlot('a');
+
+            const nums = new Set([q.a, q.b, q.ans, q.a + q.b, q.a + 1, q.b + 1]);
+            const choiceList = Array.from(nums).filter(n => n > 0).sort((x, y) => x - y);
+
+            const choicesEl = document.getElementById('m2-concept-choices');
+            choicesEl.innerHTML = '';
+            choiceList.forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = "bounce-hover bg-white hover:bg-amber-100 border-3 border-slate-300 rounded-xl w-12 h-12 sm:w-14 sm:h-14 font-black text-xl text-slate-800 shadow-sm";
+                btn.textContent = num;
+                btn.onclick = () => m2FillConceptSlot(num);
+                choicesEl.appendChild(btn);
+            });
+            startQuestionTimer();
+        }
+
+        function m2SelectConceptSlot(slot) {
+            m2State.conceptSlot = slot;
+            ['a', 'b', 'res'].forEach(s => {
+                const el = document.getElementById(`m2-c-slot-${s}`);
+                const val = m2State.conceptVals[s];
+                el.textContent = val !== '' ? val : '?';
+                if (s === slot) el.classList.add('ring-4', 'ring-amber-400', 'bg-amber-50');
+                else el.classList.remove('ring-4', 'ring-amber-400', 'bg-amber-50');
+            });
+        }
+
+        function m2FillConceptSlot(num) {
+            sfx.pop();
+            const q = m2State.questions[m2State.qIdx];
+            m2State.conceptVals[m2State.conceptSlot] = num;
+            m2SelectConceptSlot(m2State.conceptSlot);
+
+            if (m2State.conceptSlot === 'a') m2SelectConceptSlot('b');
+            else if (m2State.conceptSlot === 'b') m2SelectConceptSlot('res');
+            else {
+                const { a, b, res } = m2State.conceptVals;
+                const isOk = (a === q.a && b === q.b && res === q.ans);
+                sendPlayLog({
+                    unitName: "単元2: ສູດຄູນ",
+                    stageName: "ステージ1: かけ算のしくみ",
+                    questionText: `${q.a} × ${q.b} (入力: ${a}×${b}=${res})`,
+                    isCorrect: isOk
+                });
+                if (isOk) {
+                    sfx.correct();
+                    setTimeout(() => {
+                        m2State.qIdx++;
+                        if (m2State.qIdx >= m2State.questions.length) {
+                            triggerStageClear(navState.unitId, navState.stageId, navState.levelId, 3, "「ຈຳນວນໃນ 1 ຈານ × ຈຳນວນຈານ」のしくみを 完全マスターしたよ！");
+                        } else {
+                            m2LoadConceptQuestion();
+                        }
+                    }, 450);
+                } else {
+                    sfx.wrong();
+                    showGlobalFeedback({
+                        icon: "🍎",
+                        title: "ກວດເບິ່ງຈຳນວນໃນຈານອີກຄັ້ງ!",
+                        message: `ໃນ 1 ຈານມີ «${q.a} ໜ່ວຍ» ແລະ ມີທັງໝົດ «${q.b} ຈານ».\nດັ່ງນັ້ນ ປະໂຫຍກສັນຍະລັກແມ່ນ «${q.a} × ${q.b} ＝ ${q.ans}»!`,
+                        isError: true,
+                        onClose: () => {
+                            m2State.conceptVals = { a: '', b: '', res: '' };
+                            m2SelectConceptSlot('a');
+                        }
+                    });
+                }
+            }
+        }
+
+        function m2LoadQuizQuestion() {
+            const total = m2State.questions.length;
+            const q = m2State.questions[m2State.qIdx];
+            document.getElementById('m2-play-level-badge').textContent = `ຂໍ້ທີ ${m2State.qIdx + 1} / ${total}`;
+            document.getElementById('m2-q-a').textContent = q.a;
+            document.getElementById('m2-q-b').textContent = q.b;
+            m2State.numpadVal = '';
+            document.getElementById('m2-q-input').textContent = '?';
+
+            const visualEl = document.getElementById('m2-quiz-visual');
+            const choicesEl = document.getElementById('m2-quiz-choices');
+            const numpadEl = document.getElementById('m2-quiz-numpad');
+
+            if (m2State.stageType === 'dan_select') {
+                visualEl.classList.remove('hidden');
+                visualEl.innerHTML = m2RenderPlatesHTML(q.a, q.b, "⭐");
+                choicesEl.classList.remove('hidden');
+                numpadEl.classList.add('hidden');
+
+                const opts = [q.ans];
+                while (opts.length < 4) {
+                    const offset = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                    const cand = q.ans + offset * Math.max(1, Math.min(q.a, 3));
+                    if (cand > 0 && !opts.includes(cand)) opts.push(cand);
+                }
+                opts.sort(() => Math.random() - 0.5);
+
+                choicesEl.innerHTML = '';
+                opts.forEach(val => {
+                    const btn = document.createElement('button');
+                    btn.className = "btn-3d bg-white hover:bg-indigo-50 text-indigo-700 font-black text-2xl py-3.5 rounded-2xl border-3 border-indigo-200";
+                    btn.textContent = val;
+                    btn.onclick = () => m2CheckQuizAnswer(val);
+                    choicesEl.appendChild(btn);
+                });
+            } else {
+                visualEl.classList.add('hidden');
+                choicesEl.classList.add('hidden');
+                numpadEl.classList.remove('hidden');
+            }
+            startQuestionTimer();
+        }
+
+        function m2PressNum(n) {
+            sfx.pop();
+            if (m2State.numpadVal.length < 2) {
+                m2State.numpadVal += String(n);
+                document.getElementById('m2-q-input').textContent = m2State.numpadVal;
+            }
+        }
+        function m2PressClear() {
+            sfx.pop();
+            m2State.numpadVal = '';
+            document.getElementById('m2-q-input').textContent = '?';
+        }
+        function m2SubmitNumpad() {
+            if (m2State.numpadVal === '') return;
+            m2CheckQuizAnswer(parseInt(m2State.numpadVal, 10));
+        }
+
+        function m2CheckQuizAnswer(val) {
+            const q = m2State.questions[m2State.qIdx];
+            const isOk = (val === q.ans);
+            sendPlayLog({
+                unitName: "単元2: ສູດຄູນ",
+                stageName: m2State.stageType === 'dan_select' ? `${q.a}の段` : "2分タイムトライアル",
+                questionText: `${q.a} × ${q.b} (回答: ${val})`,
+                isCorrect: isOk
+            });
+            if (isOk) {
+                sfx.correct();
+                document.getElementById('m2-q-input').textContent = val;
+                setTimeout(() => {
+                    m2State.qIdx++;
+                    if (m2State.qIdx >= m2State.questions.length) {
+                        if (m2TimerInterval) { clearInterval(m2TimerInterval); m2TimerInterval = null; }
+                        if (m2State.stageType === 'speed') {
+                            const sec = m2State.elapsedSec;
+                            const stars = sec <= 60 ? 3 : (sec <= 90 ? 2 : 1);
+                            const rankMsg = stars === 3 ? "ຜ່ານພາຍໃນ 60 ວິນາທີ! ໄວສຸດຍອດ!" : (stars === 2 ? "ຜ່ານພາຍໃນ 90 ວິນາທີ! ເກັ່ງຫຼາຍ!" : "ຜ່ານພາຍໃນ 120 ວິນາທີ! ສຳເລັດແລ້ວ!");
+                            triggerStageClear(navState.unitId, navState.stageId, navState.levelId, stars, `ເວລາທີ່ໃຊ້: ${sec} ວິນາທີ\n${rankMsg}`);
+                        } else {
+                            triggerStageClear(navState.unitId, navState.stageId, navState.levelId, 3, `ຍິນດີດ້ວຍ! ຜ່ານບັ້ງ ${q.a} (×1 ຫາ ×9) ຄົບໝົດແລ້ວ!`);
+                        }
+                    } else {
+                        m2LoadQuizQuestion();
+                    }
+                }, 260);
+            } else {
+                sfx.wrong();
+                m2PressClear();
+                const box = document.getElementById('m2-view-quiz');
+                box.classList.remove('animate-shake'); void box.offsetWidth; box.classList.add('animate-shake');
+            }
+        }
+
+        function m2StartTimer() {
+            if (m2TimerInterval) clearInterval(m2TimerInterval);
+            m2UpdateTimerUI();
+            m2TimerInterval = setInterval(() => {
+                m2State.elapsedSec = Math.floor((Date.now() - m2State.startTime) / 1000);
+                m2UpdateTimerUI();
+                if (m2State.elapsedSec >= m2State.timeLimit) {
+                    clearInterval(m2TimerInterval);
+                    m2TimerInterval = null;
+                    showGlobalFeedback({
+                        icon: "⏱️",
+                        title: "ໝົດເວລາ 2 ນາທີ (120 ວິນາທີ)!",
+                        message: "ເກືອບໄດ້ແລ້ວ! ລອງທ້າທາຍໃຫ້ຜ່ານພາຍໃນ 2 ນາທີອີກຄັ້ງ!",
+                        btnText: "ລອງໃໝ່!",
+                        isError: true,
+                        onClose: () => {
+                            const unit = CURRICULUM.find(x => x.id === 2);
+                            const stage = unit.stages.find(x => x.id === 3);
+                            m2StartSession(stage, stage.levels[0]);
+                        }
+                    });
+                }
+            }, 500);
+        }
+
+        function m2UpdateTimerUI() {
+            const rem = Math.max(0, m2State.timeLimit - m2State.elapsedSec);
+            document.getElementById('m2-elapsed-display').textContent = `ເຫຼືອ ${rem} ວິນາທີ (ຜ່ານໄປ ${m2State.elapsedSec} ວິນາທີ)`;
+            document.getElementById('m2-timer-bar').style.width = `${(rem / m2State.timeLimit) * 100}%`;
+        }
+
+        function m2ShowHint() {
+            sfx.pop();
+            const q = m2State.questions[m2State.qIdx];
+            showGlobalFeedback({
+                icon: "✖️",
+                title: "かけ算のຄຳໃບ້",
+                message: `«${q.a} × ${q.b}» ແມ່ນການເອົາ «${q.a}» ບວກກັນ «${q.b} ເທື່ອ»!\nລອງນັບຮູບທີ່ລຽງແຖວລະ 5 ອັນເບິ່ງເດີ້ (ຄຳຕອບ: ${q.ans}).`
+            });
+        }
+
+        /* ================================================================= */
+        /* 7. MODULE 3: 単元3 筆算マスター（ブロック移動アニメーション）         */
+        /* ================================================================= */
+        const m3hState = {
+            stageCfg: null,
+            questions: [],
+            qIdx: 0,
+            stepIdx: 0,
+            filledCells: {},
+            carries: {},
+            borrows: {},
+            bundledCols: {}, // tracks which columns have visually moved 10 ones -> 1 ten bar!
+            animatingCarryCol: null,
+            animatingBorrowCol: null
+        };
+
+        function m3hGenerateUniqueQuestions(stage, count) {
+            const used = new Set();
+            const list = [];
+            let safety = 0;
+
+            while (list.length < count && safety < 500) {
+                safety++;
+                let a = 0, b = 0;
+                if (stage.op === '+') {
+                    if (stage.digits === 2 && !stage.carry) {
+                        const a1 = Math.floor(Math.random() * 8) + 1;
+                        const b1 = Math.floor(Math.random() * (9 - a1)) + 1;
+                        const a10 = Math.floor(Math.random() * 7) + 1;
+                        const b10 = Math.floor(Math.random() * (8 - a10)) + 1;
+                        a = a10 * 10 + a1; b = b10 * 10 + b1;
+                    } else if (stage.digits === 2 && stage.carry) {
+                        const a1 = Math.floor(Math.random() * 8) + 2;
+                        const b1 = Math.floor(Math.random() * a1) + (10 - a1);
+                        if (b1 > 9) continue;
+                        const a10 = Math.floor(Math.random() * 6) + 1;
+                        const b10 = Math.floor(Math.random() * (7 - a10)) + 1;
+                        a = a10 * 10 + a1; b = b10 * 10 + b1;
+                    } else {
+                        const a1 = Math.floor(Math.random() * 7) + 3;
+                        const b1 = Math.floor(Math.random() * 7) + 3;
+                        if (a1 + b1 < 10) continue;
+                        const a10 = Math.floor(Math.random() * 6) + 1;
+                        const b10 = Math.floor(Math.random() * 6) + 1;
+                        const a100 = Math.floor(Math.random() * 4) + 1;
+                        const b100 = Math.floor(Math.random() * 4) + 1;
+                        a = a100 * 100 + a10 * 10 + a1;
+                        b = b100 * 100 + b10 * 10 + b1;
+                    }
+                } else {
+                    if (stage.digits === 2 && !stage.borrow) {
+                        const a1 = Math.floor(Math.random() * 8) + 2;
+                        const b1 = Math.floor(Math.random() * (a1 - 1)) + 1;
+                        const a10 = Math.floor(Math.random() * 7) + 3;
+                        const b10 = Math.floor(Math.random() * (a10 - 1)) + 1;
+                        a = a10 * 10 + a1; b = b10 * 10 + b1;
+                    } else if (stage.digits === 2 && stage.borrow) {
+                        const a1 = Math.floor(Math.random() * 7) + 1;
+                        const b1 = Math.floor(Math.random() * (9 - a1)) + a1 + 1;
+                        if (b1 > 9) continue;
+                        const a10 = Math.floor(Math.random() * 6) + 3;
+                        const b10 = Math.floor(Math.random() * (a10 - 1)) + 1;
+                        a = a10 * 10 + a1; b = b10 * 10 + b1;
+                    } else {
+                        const a1 = Math.floor(Math.random() * 7) + 1;
+                        const b1 = Math.floor(Math.random() * (9 - a1)) + a1 + 1;
+                        if (b1 > 9) continue;
+                        const a10 = Math.floor(Math.random() * 5) + 4;
+                        const b10 = Math.floor(Math.random() * (a10 - 2)) + 1;
+                        const a100 = Math.floor(Math.random() * 5) + 4;
+                        const b100 = Math.floor(Math.random() * (a100 - 1)) + 1;
+                        a = a100 * 100 + a10 * 10 + a1;
+                        b = b100 * 100 + b10 * 10 + b1;
+                    }
+                }
+
+                const key = `${a}${stage.op}${b}`;
+                if (!used.has(key)) {
+                    used.add(key);
+                    list.push(m3hCompileQuestionSteps(a, b, stage.op, stage.digits));
+                }
+            }
+            return list;
+        }
+
+        function m3hCompileQuestionSteps(a, b, op, digits) {
+            const cols = digits + 1;
+            const steps = [];
+            if (op === '+') {
+                let carry = 0;
+                for (let p = 0; p < digits; p++) {
+                    const col = cols - 1 - p;
+                    const div = Math.pow(10, p);
+                    const dA = Math.floor(a / div) % 10;
+                    const dB = Math.floor(b / div) % 10;
+                    const sum = dA + dB + carry;
+                    const digitAns = sum % 10;
+                    const nextCarry = Math.floor(sum / 10);
+                    steps.push({
+                        col,
+                        val: digitAns,
+                        dA,
+                        dB,
+                        carryIn: carry,
+                        carryOut: nextCarry,
+                        carryTo: nextCarry > 0 ? col - 1 : undefined,
+                        placeName: p === 0 ? 'ຫຼັກໜ່ວຍ' : (p === 1 ? 'ຫຼັກສິບ' : 'ຫຼັກຮ້ອຍ')
+                    });
+                    carry = nextCarry;
+                }
+            } else {
+                let borrowIn = 0;
+                for (let p = 0; p < digits; p++) {
+                    const col = cols - 1 - p;
+                    const div = Math.pow(10, p);
+                    const rawA = Math.floor(a / div) % 10;
+                    const dB = Math.floor(b / div) % 10;
+                    let effA = rawA - borrowIn;
+                    let borrowOut = 0;
+                    if (effA < dB) {
+                        effA += 10;
+                        borrowOut = 1;
+                    }
+                    steps.push({
+                        col,
+                        val: effA - dB,
+                        rawA,
+                        effA,
+                        dB,
+                        borrowIn,
+                        borrowOut,
+                        placeName: p === 0 ? 'ຫຼັກໜ່ວຍ' : (p === 1 ? 'ຫຼັກສິບ' : 'ຫຼັກຮ້ອຍ')
+                    });
+                    borrowIn = borrowOut;
+                }
+            }
+            return { a, b, op, cols, steps };
+        }
+
+        function m3hStartSession(stage, level) {
+            m3hState.stageCfg = stage;
+            m3hState.questions = m3hGenerateUniqueQuestions(stage, level.qCount || 10);
+            m3hState.qIdx = 0;
+            document.getElementById('m3h-stage-badge').textContent = stage.title;
+            m3hLoadQuestion();
+        }
+
+        function m3hLoadQuestion() {
+            m3hState.stepIdx = 0;
+            m3hState.filledCells = {};
+            m3hState.carries = {};
+            m3hState.borrows = {};
+            m3hState.bundledCols = {};
+            m3hState.animatingCarryCol = null;
+            m3hState.animatingBorrowCol = null;
+            document.getElementById('m3h-hint-banner').classList.add('hidden');
+            document.getElementById('m3h-q-progress').textContent = `ຂໍ້ທີ ${m3hState.qIdx + 1} / ${m3hState.questions.length}`;
+            m3hRenderAll();
+            startQuestionTimer();
+        }
+
+        function m3hResetCurrentQuestion() {
+            sfx.pop();
+            m3hLoadQuestion();
+        }
+
+        function m3hRenderAll() {
+            const q = m3hState.questions[m3hState.qIdx];
+            const step = q.steps[m3hState.stepIdx];
+
+            // 1. Calc Focus Box
+            const focusBox = document.getElementById('m3h-calc-focus-box');
+            if (!step) {
+                const total = q.op === '+' ? q.a + q.b : q.a - q.b;
+                focusBox.innerHTML = `<span class="text-xl font-black text-emerald-700">✨ ${q.a} ${q.op} ${q.b} ＝ ${total}</span>`;
+            } else if (q.op === '+') {
+                const cStr = step.carryIn ? `<span class="px-2 py-0.5 rounded-full bg-amber-300 border-2 border-slate-800 text-sm font-black">${step.carryIn}</span> ＋ ` : '';
+                focusBox.innerHTML = `<span class="text-xs font-black bg-slate-100 px-2 py-1 rounded-lg">${step.placeName}</span><span class="text-xl font-black">${cStr}${step.dA} ＋ ${step.dB} ＝ <span class="text-amber-600">?</span></span>`;
+            } else {
+                const needBorrowNow = step.borrowOut === 1 && !m3hState.borrows[step.col];
+                if (needBorrowNow) {
+                    focusBox.innerHTML = `<span class="text-xs font-black bg-rose-100 text-rose-700 px-2 py-1 rounded-lg">${step.placeName}</span><span class="text-base sm:text-lg font-black text-rose-700">${step.rawA} ລົບ ${step.dB} ບໍ່ໄດ້! ຢືມ 10 ຈາກຫຼັກຂ້າງໆມາ!</span>`;
+                } else {
+                    focusBox.innerHTML = `<span class="text-xs font-black bg-slate-100 px-2 py-1 rounded-lg">${step.placeName}</span><span class="text-xl font-black">${step.effA} − ${step.dB} ＝ <span class="text-amber-600">?</span></span>`;
+                }
+            }
+
+            // 2. Vertical Hissan Grid
+            const cols = q.cols;
+            const pvHeader = document.getElementById('m3h-pv-header');
+            pvHeader.style.gridTemplateColumns = `repeat(${cols}, 46px)`;
+            pvHeader.innerHTML = Array.from({ length: cols }, (_, c) => {
+                const fromRight = cols - 1 - c;
+                if (c === 0) return `<div></div>`;
+                const label = fromRight === 0 ? 'ໜ່ວຍ' : (fromRight === 1 ? 'ສິບ' : 'ຮ້ອຍ');
+                const colClass = fromRight === 0 ? 'text-amber-600' : (fromRight === 1 ? 'text-sky-600' : 'text-emerald-600');
+                return `<div class="text-center text-xs font-black ${colClass}">${label}</div>`;
+            }).join('');
+
+            const aDigits = String(q.a).padStart(cols, ' ').split('');
+            const bDigits = String(q.b).padStart(cols, ' ').split('');
+            bDigits[0] = q.op;
+
+            let html = '';
+            html += `<div class="grid gap-0.5 mb-0.5" style="grid-template-columns: repeat(${cols}, 46px);">`;
+            for (let c = 0; c < cols; c++) {
+                const carryVal = m3hState.carries[c];
+                const bInfo = m3hState.borrows[c];
+                let content = '';
+                if (carryVal) {
+                    content = `<span class="w-6 h-6 rounded-full bg-amber-300 border-2 border-slate-900 text-xs font-black flex items-center justify-center">${carryVal}</span>`;
+                } else if (bInfo && bInfo.topLabel !== undefined) {
+                    content = `<span class="px-1.5 h-6 rounded-md bg-rose-200 border-2 border-rose-600 text-rose-800 text-xs font-black flex items-center justify-center">${bInfo.topLabel}</span>`;
+                }
+                html += `<div class="h-7 flex items-center justify-center">${content}</div>`;
+            }
+            html += `</div>`;
+
+            html += `<div class="grid gap-0.5" style="grid-template-columns: repeat(${cols}, 46px);">`;
+            for (let c = 0; c < cols; c++) {
+                const isFocus = step && step.col === c;
+                const slashed = m3hState.borrows[c]?.slashed;
+                html += `<div class="w-[46px] h-[46px] flex items-center justify-center text-3xl font-black rounded-xl ${isFocus ? 'bg-amber-100 border-2 border-amber-400' : ''}"><span class="${slashed ? 'line-through decoration-rose-600 decoration-4 opacity-50' : ''}">${aDigits[c]}</span></div>`;
+            }
+            html += `</div>`;
+
+            html += `<div class="grid gap-0.5 border-b-4 border-slate-900 pb-1" style="grid-template-columns: repeat(${cols}, 46px);">`;
+            for (let c = 0; c < cols; c++) {
+                const isFocus = step && step.col === c;
+                html += `<div class="w-[46px] h-[46px] flex items-center justify-center text-3xl font-black rounded-xl ${isFocus ? 'bg-amber-100 border-2 border-amber-400' : ''}">${bDigits[c]}</div>`;
+            }
+            html += `</div>`;
+
+            html += `<div class="grid gap-0.5 mt-1.5" style="grid-template-columns: repeat(${cols}, 46px);">`;
+            for (let c = 0; c < cols; c++) {
+                const filled = m3hState.filledCells[c];
+                const isActive = step && step.col === c;
+                if (isActive) {
+                    html += `<div id="m3h-active-cell" class="w-[46px] h-[46px] flex items-center justify-center text-3xl font-black rounded-xl cell-active pulse-target">?</div>`;
+                } else if (filled !== undefined) {
+                    html += `<div class="w-[46px] h-[46px] flex items-center justify-center text-3xl font-black rounded-xl cell-done">${filled}</div>`;
+                } else {
+                    html += `<div class="w-[46px] h-[46px] rounded-xl"></div>`;
+                }
+            }
+            html += `</div>`;
+            document.getElementById('m3h-hissan-matrix').innerHTML = html;
+
+            // 3. Animated & Separated Place-Value Blocks
+            m3hRenderAnimatedBlocks(q, step);
+        }
+
+        // Renders Upper ("ເລກເທິງ") & Lower ("ເລກລຸ່ມ") separated blocks with live Carry/Borrow movement!
+        function m3hRenderAnimatedBlocks(q, step) {
+            const svgBg = document.getElementById('m3h-svg-bg');
+            const svgBlocks = document.getElementById('m3h-svg-blocks');
+            const svgOverlay = document.getElementById('m3h-svg-overlay');
+            const magicBar = document.getElementById('m3h-magic-bar');
+            svgBg.innerHTML = ''; svgBlocks.innerHTML = ''; svgOverlay.innerHTML = ''; magicBar.innerHTML = '';
+
+            const is3Digit = q.cols === 4;
+            const zones = is3Digit
+                ? [{ label: 'ຫຼັກຮ້ອຍ', x: 85, w: 155, bg: '#ecfdf5' }, { label: 'ຫຼັກສິບ', x: 248, w: 155, bg: '#f0f9ff' }, { label: 'ຫຼັກໜ່ວຍ', x: 411, w: 155, bg: '#fffbeb' }]
+                : [{ label: 'ຫຼັກສິບ', x: 95, w: 230, bg: '#f0f9ff' }, { label: 'ຫຼັກໜ່ວຍ', x: 335, w: 230, bg: '#fffbeb' }];
+
+            // Column headers
+            zones.forEach(z => {
+                svgBg.innerHTML += `<text x="${z.x + z.w / 2}" y="16" text-anchor="middle" font-size="13" font-weight="900" fill="#334155">${z.label}</text>`;
+            });
+
+            // Upper Box ("ເລກເທິງ") & Lower Box ("ເລກລຸ່ມ / ຕົວລົບ")
+            svgBg.innerHTML += `
+                <rect x="10" y="22" width="560" height="148" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+                <text x="48" y="92" text-anchor="middle" font-size="13" font-weight="900" fill="#1e293b">ເລກເທິງ</text>
+                <text x="48" y="114" text-anchor="middle" font-size="19" font-weight="900" fill="#0284c7">${q.a}</text>
+
+                <rect x="10" y="182" width="560" height="134" rx="14" fill="#fffdf7" stroke="#94a3b8" stroke-width="2.5"/>
+                <text x="48" y="246" text-anchor="middle" font-size="13" font-weight="900" fill="#1e293b">${q.op === '+' ? 'ເລກລຸ່ມ' : 'ຕົວລົບ'}</text>
+                <text x="48" y="268" text-anchor="middle" font-size="19" font-weight="900" fill="#e11d48">${q.b}</text>
+            `;
+
+            zones.forEach(z => {
+                svgBg.innerHTML += `
+                    <rect x="${z.x}" y="28" width="${z.w}" height="134" rx="10" fill="${z.bg}" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <rect x="${z.x}" y="188" width="${z.w}" height="120" rx="10" fill="${z.bg}" stroke="#cbd5e1" stroke-width="1.5"/>
+                `;
+            });
+
+            // Extract raw digits
+            let a1 = q.a % 10, a10 = Math.floor((q.a % 100) / 10), a100 = Math.floor(q.a / 100);
+            let b1 = q.b % 10, b10 = Math.floor((q.b % 100) / 10), b100 = Math.floor(q.b / 100);
+
+            const onesCol = q.cols - 1;
+            const tensCol = q.cols - 2;
+            const onesBundled = !!m3hState.bundledCols[onesCol];
+            const tensBundled = !!m3hState.bundledCols[tensCol];
+
+            // SUBTRACTION BORROW VISUALIZATION:
+            // When borrowed from tens -> ones, 1 ten-bar in upper row disappears and 10 dashed-ring blocks appear in upper ones!
+            const onesBorrowed = q.op === '−' && !!m3hState.borrows[onesCol];
+            const tensBorrowed = q.op === '−' && is3Digit && !!m3hState.borrows[tensCol];
+            if (onesBorrowed) { a10 -= 1; a1 += 10; }
+            if (tensBorrowed) { a100 -= 1; a10 += 10; }
+
+            // ADDITION CARRY VISUALIZATION:
+            // When 10 ones are bundled & moved to tens, total ones reduces by 10 (leaving remainder) and 1 animated golden Ten-Bar moves into Tens column!
+            let displayA1 = a1, displayB1 = b1;
+            let carriedTenBars = 0;
+            let carriedHundredPlates = 0;
+
+            if (q.op === '+' && onesBundled) {
+                const remOnes = (a1 + b1) - 10;
+                displayA1 = Math.min(a1, remOnes);
+                displayB1 = Math.max(0, remOnes - displayA1);
+                carriedTenBars = 1;
+            }
+            let displayA10 = a10, displayB10 = b10;
+            if (q.op === '+' && tensBundled) {
+                const remTens = (a10 + b10 + carriedTenBars) - 10;
+                displayA10 = Math.min(a10, remTens);
+                displayB10 = Math.max(0, remTens - displayA10);
+                carriedHundredPlates = 1;
+            }
+
+            // Draw Upper Row (Top Number) & Lower Row (Bottom Number)
+            const drawRow = (yBase, h100, t10, o1, isBottom) => {
+                if (is3Digit) {
+                    const hz = zones[0];
+                    for (let i = 0; i < h100; i++) {
+                        const bx = hz.x + 12 + (i % 3) * 46;
+                        const by = yBase + 10 + Math.floor(i / 3) * 48;
+                        svgBlocks.innerHTML += `<rect x="${bx}" y="${by}" width="40" height="40" rx="5" fill="#34d399" stroke="#1e293b" stroke-width="2"/>`;
+                    }
+                    // Carried 100-plate from tens column
+                    if (!isBottom && carriedHundredPlates > 0) {
+                        const bx = hz.x + 12 + (h100 % 3) * 46;
+                        const by = yBase + 10 + Math.floor(h100 / 3) * 48;
+                        const animCls = m3hState.animatingCarryCol === tensCol ? 'animate-carry-fly' : '';
+                        svgBlocks.innerHTML += `<rect class="${animCls}" x="${bx}" y="${by}" width="40" height="40" rx="5" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>`;
+                    }
+                }
+
+                const tz = zones[zones.length - 2];
+                for (let i = 0; i < t10; i++) {
+                    const bx = tz.x + 10 + (i % 10) * 18;
+                    const by = yBase + 10 + Math.floor(i / 10) * 54;
+                    const isBorrowedTen = !isBottom && tensBorrowed && i >= (t10 - 10);
+                    svgBlocks.innerHTML += `<rect x="${bx}" y="${by}" width="14" height="48" rx="4" fill="${isBorrowedTen ? '#fda4af' : '#38bdf8'}" stroke="#1e293b" stroke-width="2"/>`;
+                }
+                // Carried 10-bar moved from Ones column into Tens column!
+                if (!isBottom && carriedTenBars > 0) {
+                    const bx = tz.x + 10 + (t10 % 10) * 18;
+                    const by = yBase + 10 + Math.floor(t10 / 10) * 54;
+                    const animCls = m3hState.animatingCarryCol === onesCol ? 'animate-carry-fly' : '';
+                    svgBlocks.innerHTML += `
+                        <g class="${animCls}">
+                            <rect x="${bx}" y="${by}" width="16" height="50" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+                            <text x="${bx + 8}" y="${by + 30}" text-anchor="middle" font-size="10" font-weight="900" fill="#78350f">10</text>
+                        </g>
+                    `;
+                }
+
+                const oz = zones[zones.length - 1];
+                for (let i = 0; i < o1; i++) {
+                    const col = i % 5, row = Math.floor(i / 5);
+                    const bx = oz.x + 12 + col * 26;
+                    const by = yBase + 8 + row * 25;
+                    const isBorrowedOne = !isBottom && onesBorrowed && i >= (o1 - 10);
+                    const animCls = (isBorrowedOne && m3hState.animatingBorrowCol === onesCol) ? 'animate-borrow-fly' : '';
+                    svgBlocks.innerHTML += `<rect class="${animCls}" x="${bx}" y="${by}" width="20" height="20" rx="5" fill="${isBottom ? '#fb7185' : (isBorrowedOne ? '#fda4af' : '#fbbf24')}" stroke="#1e293b" stroke-width="2"/>`;
+                }
+            };
+
+            drawRow(32, a100, displayA10, displayA1, false);
+            drawRow(192, b100, displayB10, displayB1, true);
+
+            // Overlay Visual Guide Arrows when Carry or Borrow has occurred!
+            if (q.op === '+' && onesBundled) {
+                const tz = zones[zones.length - 2];
+                const oz = zones[zones.length - 1];
+                svgOverlay.innerHTML += `
+                    <path d="M ${oz.x + 25} 62 Q ${(tz.x + oz.x) / 2 + 50} 22 ${tz.x + tz.w - 25} 58" fill="none" stroke="#d97706" stroke-width="3.5" stroke-dasharray="6,4" marker-end="url(#m3h-arrow-amber)"/>
+                    <rect x="${(tz.x + oz.x) / 2 - 20}" y="18" width="136" height="22" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <text x="${(tz.x + oz.x) / 2 + 48}" y="33" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">10 ກ້ອນ → ຍ້າຍເປັນແທ່ງ 10!</text>
+                `;
+            }
+            if (q.op === '−' && onesBorrowed) {
+                const tz = zones[zones.length - 2];
+                const oz = zones[zones.length - 1];
+                svgOverlay.innerHTML += `
+                    <path d="M ${tz.x + tz.w - 25} 62 Q ${(tz.x + oz.x) / 2 + 50} 22 ${oz.x + 25} 58" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-dasharray="6,4" marker-end="url(#m3h-arrow-rose)"/>
+                    <rect x="${(tz.x + oz.x) / 2 - 22}" y="18" width="144" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+                    <text x="${(tz.x + oz.x) / 2 + 50}" y="33" text-anchor="middle" font-size="11" font-weight="900" fill="#9f1239">ແທ່ງ 10 → ແຕກອອກເປັນ 10 ກ້ອນ!</text>
+                `;
+            }
+
+            // Interactive Magic Action Button for Borrow or Carry Animation
+            if (step && q.op === '−' && step.borrowOut === 1 && !m3hState.borrows[step.col]) {
+                const btn = document.createElement('button');
+                btn.className = 'tactile-btn bg-rose-500 text-white px-4 py-1.5 text-xs sm:text-sm font-black pulse-target';
+                btn.textContent = '🔨 ຢືມ 10 ຈາກຫຼັກຂ້າງໆມາ!';
+                btn.onclick = () => m3hApplyBorrowVisual(q, step);
+                magicBar.appendChild(btn);
+            } else if (step && q.op === '+' && step.carryOut === 1 && !m3hState.bundledCols[step.col]) {
+                const btn = document.createElement('button');
+                btn.className = 'tactile-btn bg-amber-400 text-slate-950 px-4 py-1.5 text-xs sm:text-sm font-black pulse-target';
+                btn.textContent = '✨ ລວມ 10 ກ້ອນ ຍ້າຍເປັນແທ່ງ 10!';
+                btn.onclick = () => m3hApplyCarryVisual(step);
+                magicBar.appendChild(btn);
+            }
+        }
+
+        function m3hApplyCarryVisual(step) {
+            sfx.snap();
+            m3hState.bundledCols[step.col] = true;
+            m3hState.animatingCarryCol = step.col;
+            if (step.carryTo !== undefined) m3hState.carries[step.carryTo] = 1;
+            m3hRenderAll();
+            setTimeout(() => { m3hState.animatingCarryCol = null; }, 700);
+        }
+
+        function m3hApplyBorrowVisual(q, step) {
+            sfx.snap();
+            const targetCol = step.col;
+            const donorCol = targetCol - 1;
+            const donorDiv = Math.pow(10, q.cols - 1 - donorCol);
+            const donorOrig = Math.floor(q.a / donorDiv) % 10;
+            m3hState.borrows[donorCol] = { slashed: true, topLabel: String(donorOrig - 1) };
+            m3hState.borrows[targetCol] = { topLabel: String(step.effA) };
+            m3hState.animatingBorrowCol = targetCol;
+            m3hRenderAll();
+            setTimeout(() => { m3hState.animatingBorrowCol = null; }, 700);
+        }
+
+        function m3hHandleDigitInput(num) {
+            if (navState.tier !== 'play' || navState.unitId !== 3) return;
+            const q = m3hState.questions[m3hState.qIdx];
+            const step = q.steps[m3hState.stepIdx];
+            if (!step) return;
+
+            if (num === step.val) {
+                sfx.pop();
+                m3hState.filledCells[step.col] = num;
+                if (step.carryOut === 1 && !m3hState.bundledCols[step.col]) {
+                    m3hState.bundledCols[step.col] = true;
+                    m3hState.animatingCarryCol = step.col;
+                    if (step.carryTo !== undefined) m3hState.carries[step.carryTo] = 1;
+                }
+                if (q.op === '−' && step.borrowOut === 1 && !m3hState.borrows[step.col]) {
+                    m3hApplyBorrowVisual(q, step);
+                }
+                m3hState.stepIdx++;
+                m3hRenderAll();
+
+                if (m3hState.stepIdx >= q.steps.length) {
+                    sendPlayLog({
+                        unitName: "単元3: ການບວກ ແລະ ລົບເລກຈຳນວນຫຼາຍ",
+                        stageName: m3hState.stageCfg ? m3hState.stageCfg.title : "筆算",
+                        questionText: `${q.a} ${q.op} ${q.b}`,
+                        isCorrect: true
+                    });
+                    sfx.correct();
+                    setTimeout(() => {
+                        m3hState.qIdx++;
+                        if (m3hState.qIdx >= m3hState.questions.length) {
+                            triggerStageClear(navState.unitId, navState.stageId, navState.levelId, 3, "ຜ່ານການຕັ້ງບັ້ງເລກທັງ 10 ຂໍ້ແລ້ວ!\nວາງຫຼັກຕົວເລກໄດ້ຖືກຕ້ອງ ແລະ ແມ້ນຍຳຫຼາຍ!");
+                        } else {
+                            m3hLoadQuestion();
+                        }
+                    }, 520);
+                }
+            } else {
+                sendPlayLog({
+                    unitName: "単元3: ການບວກ ແລະ ລົບເລກຈຳນວນຫຼາຍ",
+                    stageName: m3hState.stageCfg ? m3hState.stageCfg.title : "筆算",
+                    questionText: `${q.a} ${q.op} ${q.b} (${step.placeName}入力: ${num})`,
+                    isCorrect: false
+                });
+                sfx.wrong();
+                const el = document.getElementById('m3h-active-cell');
+                if (el) {
+                    el.textContent = num;
+                    el.classList.add('animate-shake');
+                    setTimeout(() => { el.textContent = '?'; el.classList.remove('animate-shake'); }, 400);
+                }
+            }
+        }
+
+        function m3hShowHint() {
+            sfx.pop();
+            const q = m3hState.questions[m3hState.qIdx];
+            const step = q.steps[m3hState.stepIdx];
+            if (!step) return;
+
+            let msg = '';
+            if (q.op === '+') {
+                const carryTxt = step.carryIn ? `ຕົວຈື່ «${step.carryIn}» ກັບ ` : '';
+                msg = `【ຄິດໄລ່${step.placeName}】${carryTxt}ເອົາເລກເທິງ «${step.dA}» ບວກເລກລຸ່ມ «${step.dB}» ຈະໄດ້ «${step.carryIn + step.dA + step.dB}»!${step.carryOut ? ` ຄົບ 10 ແລ້ວໃຫ້ຈື່ «1» ໄປຫຼັກຕໍ່ໄປ ແລ້ວໃສ່ «${step.val}» ຢູ່ບ່ອນນີ້!` : ` ໃສ່ຄຳຕອບ «${step.val}» ເລີຍ!`}`;
+            } else {
+                if (step.borrowOut === 1) {
+                    msg = `【ຄິດໄລ່${step.placeName}】ເລກເທິງ «${step.rawA}» ລົບ «${step.dB}» ບໍ່ໄດ້, ໃຫ້ຢືມ 10 ຈາກຫຼັກຂ້າງໆມາຄິດໄລ່ «${step.effA} − ${step.dB}»! ຄຳຕອບແມ່ນ «${step.val}».`;
+                } else {
+                    msg = `【ຄິດໄລ່${step.placeName}】ເອົາເລກເທິງ «${step.effA}» ລົບເລກລຸ່ມ «${step.dB}» ແລ້ວໃສ່ «${step.val}»!`;
+                }
+            }
+
+            const banner = document.getElementById('m3h-hint-banner');
+            document.getElementById('m3h-hint-text').textContent = msg;
+            banner.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.m3h-key-btn').forEach(btn => {
+            btn.addEventListener('click', () => m3hHandleDigitInput(parseInt(btn.dataset.num, 10)));
+        });
+        document.getElementById('m3h-btn-clear-cell').addEventListener('click', () => {
+            sfx.pop();
+            const el = document.getElementById('m3h-active-cell');
+            if (el) el.textContent = '?';
+        });
+
+        /* ================================================================= */
+        /* 8. MODULE 4: 単元4 ການວັດແທກເນື້ອທີ່（RESTORED: 1㎠方眼作成＆長方形測定）   */
+        /* ================================================================= */
+        const m4aState = {
+            mode: 'builder',
+            questions: [],
+            qIdx: 0,
+            selectedCells: new Set(),
+            activeSlot: 0,
+            slotVals: ['', '', '']
+        };
+
+        function m4aBuildQuestions(mode, count) {
+            const used = new Set();
+            const list = [];
+            if (mode === 'builder') {
+                const targets = [4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24];
+                targets.sort(() => Math.random() - 0.5);
+                return targets.slice(0, count).map(area => ({ targetArea: area }));
+            } else {
+                while (list.length < count) {
+                    const h = Math.floor(Math.random() * 5) + 2; // 2..6 cm
+                    const w = Math.floor(Math.random() * 7) + 2; // 2..8 cm
+                    const key = `${h}x${w}`;
+                    if (!used.has(key)) {
+                        used.add(key);
+                        list.push({ h, w, area: h * w });
+                    }
+                }
+                return list;
+            }
+        }
+
+        function m4aStartSession(stage, level) {
+            m4aState.mode = stage.mode;
+            m4aState.questions = m4aBuildQuestions(stage.mode, level.qCount || 10);
+            m4aState.qIdx = 0;
+            document.getElementById('m4a-stage-pill').textContent = stage.title;
+            m4aLoadQuestion();
+        }
+
+        function m4aLoadQuestion() {
+            const q = m4aState.questions[m4aState.qIdx];
+            document.getElementById('m4a-progress-pill').textContent = `ຂໍ້ທີ ${m4aState.qIdx + 1} / ${m4aState.questions.length}`;
+
+            const builderView = document.getElementById('m4a-builder-view');
+            const measureView = document.getElementById('m4a-measure-view');
+
+            if (m4aState.mode === 'builder') {
+                builderView.classList.remove('hidden'); builderView.classList.add('flex');
+                measureView.classList.add('hidden'); measureView.classList.remove('flex');
+
+                document.getElementById('m4a-question-title').textContent = `ສ້າງຮູບສີ່ແຈສາກ (ຫຼື ຈະຕຸລັດ) ໃຫ້ມີເນື້ອທີ່ «${q.targetArea} ㎠»!`;
+                document.getElementById('m4a-question-sub').textContent = "1 ຕາ ＝ 1㎠! ກົດໃສ່ຕາຕະລາງເພື່ອລະບາຍສີໃຫ້ເປັນຮູບສີ່ແຈ!";
+                m4aClearGrid();
+            } else {
+                measureView.classList.remove('hidden'); measureView.classList.add('flex');
+                builderView.classList.add('hidden'); builderView.classList.remove('flex');
+
+                document.getElementById('m4a-question-title').textContent = `ເນື້ອທີ່ຂອງ ${q.h === q.w ? 'ຮູບຈະຕຸລັດ' : 'ຮູບສີ່ແຈສາກ'} ນີ້ແມ່ນຈັກ ㎠?`;
+                document.getElementById('m4a-question-sub').textContent = "ເບິ່ງຕາ 1㎠ ແລະ ຄວາມຍາວຂ້າງ ແລ້ວໃສ່ປະໂຫຍກສັນຍະລັກ ແລະ ເນື້ອທີ່!";
+                m4aState.slotVals = ['', '', ''];
+                m4aSelectSlot(0);
+                m4aRenderMeasureSVG(q);
+            }
+            startQuestionTimer();
+        }
+
+        function m4aClearGrid() {
+            m4aState.selectedCells.clear();
+            document.getElementById('m4a-selected-count').textContent = '0';
+            const grid = document.getElementById('m4a-interactive-grid');
+            grid.innerHTML = '';
+            // 5 rows x 8 cols = 40 cells (each 1cm x 1cm)
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const id = `${r}-${c}`;
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = "w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white border border-slate-300 transition flex items-center justify-center text-[10px] font-black text-slate-300";
+                    cell.textContent = "1㎠";
+                    cell.onclick = () => {
+                        sfx.pop();
+                        if (m4aState.selectedCells.has(id)) {
+                            m4aState.selectedCells.delete(id);
+                            cell.className = "w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-white border border-slate-300 transition flex items-center justify-center text-[10px] font-black text-slate-300";
+                        } else {
+                            m4aState.selectedCells.add(id);
+                            cell.className = "w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-emerald-400 border-2 border-emerald-700 text-emerald-950 transition flex items-center justify-center text-[10px] font-black shadow-inner";
+                        }
+                        document.getElementById('m4a-selected-count').textContent = String(m4aState.selectedCells.size);
+                    };
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function m4aCheckBuilder() {
+            const q = m4aState.questions[m4aState.qIdx];
+            const count = m4aState.selectedCells.size;
+            if (count !== q.targetArea) {
+                sendPlayLog({
+                    unitName: "単元4: ການວັດແທກເນື້ອທີ່",
+                    stageName: "ステージ1: 1㎠マスで長方形づくり",
+                    questionText: `目標 ${q.targetArea}㎠ (選択: ${count}マス)`,
+                    isCorrect: false
+                });
+                sfx.wrong();
+                showGlobalFeedback({
+                    icon: "📏",
+                    title: "ກວດເບິ່ງຈຳນວນຕາອີກຄັ້ງ!",
+                    message: `ຕອນນີ້ເຈົ້າເລືອກໄປ «${count} ㎠» ແລ້ວ.\nໃຫ້ລະບາຍສີເປັນຮູບສີ່ແຈໃຫ້ໄດ້ຕາມເປົ້າໝາຍ «${q.targetArea} ㎠»!`,
+                    isError: true
+                });
+                return;
+            }
+            // Check if selected cells form a contiguous rectangle (bounding box width * height === count)
+            let minR = 99, maxR = -1, minC = 99, maxC = -1;
+            m4aState.selectedCells.forEach(key => {
+                const [r, c] = key.split('-').map(Number);
+                if (r < minR) minR = r;
+                if (r > maxR) maxR = r;
+                if (c < minC) minC = c;
+                if (c > maxC) maxC = c;
+            });
+            const rectArea = (maxR - minR + 1) * (maxC - minC + 1);
+            sendPlayLog({
+                unitName: "単元4: ການວັດແທກເນື້ອທີ່",
+                stageName: "ステージ1: 1㎠マスで長方形づくり",
+                questionText: `目標 ${q.targetArea}㎠`,
+                isCorrect: (rectArea === count)
+            });
+            if (rectArea === count) {
+                sfx.correct();
+                setTimeout(() => {
+                    m4aState.qIdx++;
+                    if (m4aState.qIdx >= m4aState.questions.length) {
+                        triggerStageClear(navState.unitId, navState.stageId, navState.levelId, 3, "ຜ່ານການສ້າງຮູບສີ່ແຈດ້ວຍຕາ 1㎠ ທັງ 10 ຂໍ້ແລ້ວ!");
+                    } else {
+                        m4aLoadQuestion();
+                    }
+                }, 320);
+            } else {
+                sfx.wrong();
+                showGlobalFeedback({
+                    icon: "📐",
+                    title: "ຈັດໃຫ້ເປັນຮູບສີ່ແຈທີ່ບໍ່ມີຊ່ອງວ່າງ!",
+                    message: `ຈຳນວນຕາ ${count} ຕາ ແມ່ນຖືກຕ້ອງແລ້ວ!\nໃຫ້ລຽງເປັນ «ຮູບສີ່ແຈສາກ (ຫຼື ຈະຕຸລັດ) ທີ່ບໍ່ມີຊ່ອງວ່າງ»!`,
+                    isError: true
+                });
+            }
+        }
+
+        function m4aRenderMeasureSVG(q) {
+            const svg = document.getElementById('m4a-measure-svg');
+            const unit = 32;
+            const wPx = q.w * unit;
+            const hPx = q.h * unit;
+            const sx = 280 - wPx / 2;
+            const sy = 125 - hPx / 2;
+
+            let gridLines = '';
+            for (let r = 1; r < q.h; r++) {
+                gridLines += `<line x1="${sx}" y1="${sy + r * unit}" x2="${sx + wPx}" y2="${sy + r * unit}" stroke="#059669" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+            }
+            for (let c = 1; c < q.w; c++) {
+                gridLines += `<line x1="${sx + c * unit}" y1="${sy}" x2="${sx + c * unit}" y2="${sy + hPx}" stroke="#059669" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+            }
+
+            svg.innerHTML = `
+                <rect x="${sx}" y="${sy}" width="${wPx}" height="${hPx}" fill="rgba(16, 185, 129, 0.28)" stroke="#047857" stroke-width="4"/>
+                ${gridLines}
+                <rect x="${sx - 92}" y="${sy + hPx / 2 - 16}" width="80" height="32" rx="8" fill="#ffffff" stroke="#047857" stroke-width="2.5"/>
+                <text x="${sx - 52}" y="${sy + hPx / 2 + 6}" text-anchor="middle" font-size="15" font-weight="900" fill="#047857">ຕັ້ງ ${q.h}cm</text>
+                <rect x="${sx + wPx / 2 - 42}" y="${sy + hPx + 12}" width="84" height="32" rx="8" fill="#ffffff" stroke="#047857" stroke-width="2.5"/>
+                <text x="${sx + wPx / 2}" y="${sy + hPx + 34}" text-anchor="middle" font-size="15" font-weight="900" fill="#047857">ນອນ ${q.w}cm</text>
+            `;
+        }
+
+        function m4aSelectSlot(idx) {
+            m4aState.activeSlot = idx;
+            [0, 1, 2].forEach(i => {
+                const el = document.getElementById(`m4a-slot-${i}`);
+                el.textContent = m4aState.slotVals[i] !== '' ? m4aState.slotVals[i] : '?';
+                if (i === idx) el.classList.add('slot-active');
+                else el.classList.remove('slot-active');
+            });
+        }
+
+        function m4aPressNum(d) {
+            sfx.pop();
+            const cur = m4aState.slotVals[m4aState.activeSlot];
+            if (cur.length < 3) {
+                m4aState.slotVals[m4aState.activeSlot] = cur + d;
+                m4aSelectSlot(m4aState.activeSlot);
+            }
+        }
+        function m4aBackspace() {
+            sfx.pop();
+            m4aState.slotVals[m4aState.activeSlot] = m4aState.slotVals[m4aState.activeSlot].slice(0, -1);
+            m4aSelectSlot(m4aState.activeSlot);
+        }
+
+        // Accepts BOTH (Vertical × Horizontal) AND (Horizontal × Vertical)!
+        function m4aValidateMeasure() {
+            const q = m4aState.questions[m4aState.qIdx];
+            const v0 = parseInt(m4aState.slotVals[0], 10);
+            const v1 = parseInt(m4aState.slotVals[1], 10);
+            const v2 = parseInt(m4aState.slotVals[2], 10);
+
+            const factorsMatch = (v0 === q.h && v1 === q.w) || (v0 === q.w && v1 === q.h);
+            const isOk = Boolean(factorsMatch && v2 === q.area);
+            sendPlayLog({
+                unitName: "単元4: ການວັດແທກເນື້ອທີ່",
+                stageName: "ステージ2: 長方形・正方形の面積",
+                questionText: `たて${q.h}cm × よこ${q.w}cm (入力: ${v0}×${v1}=${v2})`,
+                isCorrect: isOk
+            });
+            if (isOk) {
+                sfx.correct();
+                setTimeout(() => {
+                    m4aState.qIdx++;
+                    if (m4aState.qIdx >= m4aState.questions.length) {
+                        triggerStageClear(navState.unitId, navState.stageId, navState.levelId, 3, "ການວັດແທກເນື້ອທີ່ 全10問 クリア！\n長方形・正方形の面積はバッチリだね！");
+                    } else {
+                        m4aLoadQuestion();
+                    }
+                }, 320);
+            } else {
+                sfx.wrong();
+                const view = document.getElementById('m4a-measure-view');
+                view.classList.remove('animate-shake'); void view.offsetWidth; view.classList.add('animate-shake');
+            }
+        }
+
+        function m4aShowHint() {
+            sfx.pop();
+            const q = m4aState.questions[m4aState.qIdx];
+            if (m4aState.mode === 'builder') {
+                showGlobalFeedback({
+                    icon: "📏",
+                    title: "長方形づくりのຄຳໃບ້",
+                    message: `ຕົວຢ່າງຖ້າແມ່ນ «${q.targetArea} ㎠», ໃຫ້ສ້າງຮູບສີ່ແຈທີ່ມີລວງຕັ້ງຄູນລວງນອນເທົ່າກັບ ${q.targetArea}!\n1 ຕາ = 1㎠ ສະນັ້ນໃຫ້ລຽງ ${q.targetArea} ຕາ ເປັນຮູບສີ່ແຈ!`
+                });
+            } else {
+                showGlobalFeedback({
+                    icon: "📏",
+                    title: "面積の公式のຄຳໃບ້",
+                    message: `ເນື້ອທີ່ຮູບສີ່ແຈ ＝ «ລວງຕັ້ງ × ລວງນອນ» (ຫຼື «ລວງນອນ × ລວງຕັ້ງ»)!\nຮູບນີ້ແມ່ນ «${q.h} × ${q.w} ＝ ${q.area} ㎠»!`
+                });
+            }
+        }
+
+        /* ================================================================= */
+        /* 9. MODULE 5: 単元5 ຮູບເລຂາຄະນິດ ແລະ ການນຳໃຊ້ເນື້ອທີ່（L字型・ຮູບສີ່ແຈຂ້າງຂະໜານ・ຮູບສາມແຈ・ຮູບວົງມົນ）   */
+        /* ================================================================= */
+        const m5State = {
+            stageCfg: null,
+            questions: [],
+            qIdx: 0,
+            activeSlotIdx: 0,
+            slotValues: []
+        };
+
+        function m5BuildUniqueQuestions(shapeType, count) {
+            const used = new Set();
+            const list = [];
+
+            while (list.length < count) {
+                if (shapeType === 'l_shape') {
+                    // L-Shape Compound Figure: Full bounding rectangle (W x H) minus cutout corner (cw x ch)
+                    const W = Math.floor(Math.random() * 4) + 6; // 6..9 cm
+                    const H = Math.floor(Math.random() * 3) + 5; // 5..7 cm
+                    const cw = Math.floor(Math.random() * 3) + 2; // 2..4 cm
+                    const ch = Math.floor(Math.random() * 2) + 2; // 2..3 cm
+                    const area = W * H - cw * ch;
+                    const key = `L:${W}x${H}-${cw}x${ch}`;
+                    if (!used.has(key)) {
+                        used.add(key);
+                        list.push({
+                            kind: 'l_shape', W, H, cw, ch, area,
+                            cue: 'ຮູບຕົວ L: (ຮູບສີ່ແຈໃຫຍ່ທັງໝົດ) − (ສ່ວນທີ່ແຫວ່ງມຸມຂວາເທິງ)',
+                            commutePairs: [[0, 1], [2, 3]],
+                            formula: [
+                                { type: 'slot', answer: H },
+                                { type: 'op', text: '×' },
+                                { type: 'slot', answer: W },
+                                { type: 'op', text: '−' },
+                                { type: 'slot', answer: ch },
+                                { type: 'op', text: '×' },
+                                { type: 'slot', answer: cw },
+                                { type: 'op', text: '=' },
+                                { type: 'slot', answer: area },
+                                { type: 'op', text: '㎠' }
+                            ]
+                        });
+                    }
+                } else if (shapeType === 'para_tri') {
+                    const isTri = list.length % 2 === 1;
+                    const base = (Math.floor(Math.random() * 4) + 2) * 2;
+                    const height = Math.floor(Math.random() * 5) + 2;
+                    const key = `${isTri ? 'T' : 'P'}:${base}x${height}`;
+                    if (!used.has(key)) {
+                        used.add(key);
+                        if (!isTri) {
+                            list.push({
+                                kind: 'parallelogram', base, height, area: base * height,
+                                cue: 'ຮູບສີ່ແຈຂ້າງຂະໜານ：ພື້ນ × ລວງສູງ',
+                                commutePairs: [[0, 2]],
+                                formula: [
+                                    { type: 'slot', answer: base },
+                                    { type: 'op', text: '×' },
+                                    { type: 'slot', answer: height },
+                                    { type: 'op', text: '=' },
+                                    { type: 'slot', answer: base * height },
+                                    { type: 'op', text: '㎠' }
+                                ]
+                            });
+                        } else {
+                            list.push({
+                                kind: 'triangle', base, height, area: (base * height) / 2,
+                                cue: 'ຮູບສາມແຈ：ພື້ນ × ລວງສູງ ÷ 2',
+                                commutePairs: [[0, 2]],
+                                formula: [
+                                    { type: 'slot', answer: base },
+                                    { type: 'op', text: '×' },
+                                    { type: 'slot', answer: height },
+                                    { type: 'op', text: '÷ 2 =' },
+                                    { type: 'slot', answer: (base * height) / 2 },
+                                    { type: 'op', text: '㎠' }
+                                ]
+                            });
+                        }
+                    }
+                } else {
+                    const modeIdx = list.length % 3;
+                    if (modeIdx === 0) {
+                        const top = Math.floor(Math.random() * 4) + 2;
+                        const bot = top + 2;
+                        const height = Math.floor(Math.random() * 4) + 2;
+                        const area = ((top + bot) * height) / 2;
+                        const key = `trap:${top}-${bot}-${height}`;
+                        if (!used.has(key)) {
+                            used.add(key);
+                            list.push({
+                                kind: 'trapezoid', top, bot, height, area,
+                                cue: 'ຮູບຄາງໝູ：(ພື້ນເທິງ + ພື້ນລຸ່ມ) × ລວງສູງ ÷ 2',
+                                commutePairs: [[1, 3]],
+                                formula: [
+                                    { type: 'op', text: '(' },
+                                    { type: 'slot', answer: top },
+                                    { type: 'op', text: '+' },
+                                    { type: 'slot', answer: bot },
+                                    { type: 'op', text: ') ×' },
+                                    { type: 'slot', answer: height },
+                                    { type: 'op', text: '÷ 2 =' },
+                                    { type: 'slot', answer: area },
+                                    { type: 'op', text: '㎠' }
+                                ]
+                            });
+                        }
+                    } else if (modeIdx === 1) {
+                        const d1 = (Math.floor(Math.random() * 3) + 2) * 2;
+                        const d2 = (Math.floor(Math.random() * 3) + 2) * 2;
+                        const area = (d1 * d2) / 2;
+                        const key = `rhom:${d1}-${d2}`;
+                        if (!used.has(key)) {
+                            used.add(key);
+                            list.push({
+                                kind: 'rhombus', d1, d2, area,
+                                cue: 'ຮູບດອກຈັນ：ເສັ້ນທະແຍງມຸມ × ເສັ້ນທະແຍງມຸມ ÷ 2',
+                                commutePairs: [[0, 2]],
+                                formula: [
+                                    { type: 'slot', answer: d1 },
+                                    { type: 'op', text: '×' },
+                                    { type: 'slot', answer: d2 },
+                                    { type: 'op', text: '÷ 2 =' },
+                                    { type: 'slot', answer: area },
+                                    { type: 'op', text: '㎠' }
+                                ]
+                            });
+                        }
+                    } else {
+                        const r = Math.floor(Math.random() * 5) + 2;
+                        const area = Math.round(r * r * 3.14 * 100) / 100;
+                        const key = `circ:${r}`;
+                        if (!used.has(key)) {
+                            used.add(key);
+                            list.push({
+                                kind: 'circle', r, area,
+                                cue: 'ຮູບວົງມົນ：ລັດສະໝີ × ລັດສະໝີ × 3.14',
+                                formula: [
+                                    { type: 'slot', answer: r },
+                                    { type: 'op', text: '×' },
+                                    { type: 'slot', answer: r },
+                                    { type: 'op', text: '× 3.14 =' },
+                                    { type: 'slot', answer: area },
+                                    { type: 'op', text: '㎠' }
+                                ]
+                            });
+                        }
+                    }
+                }
+            }
+            return list;
+        }
+
+        function m5StartSession(stage, level) {
+            m5State.stageCfg = stage;
+            m5State.questions = m5BuildUniqueQuestions(stage.shapeType, level.qCount || 10);
+            m5State.qIdx = 0;
+            document.getElementById('m5-stage-title-badge').textContent = stage.title;
+            m5LoadQuestion();
+        }
+
+        function m5LoadQuestion() {
+            const q = m5State.questions[m5State.qIdx];
+            document.getElementById('m5-q-progress-badge').textContent = `ຂໍ້ທີ ${m5State.qIdx + 1} / ${m5State.questions.length}`;
+            document.getElementById('m5-visual-cue-badge').textContent = q.cue;
+
+            m5State.slotValues = q.formula.map(item => (item.type === 'slot' ? '' : null));
+            m5State.activeSlotIdx = q.formula.findIndex(item => item.type === 'slot');
+
+            m5RenderShapeSVG(q);
+            m5RenderFormulaSlots(q);
+            startQuestionTimer();
+        }
+
+        function m5RenderShapeSVG(q) {
+            const guides = document.getElementById('m5-layer-guides');
+            const shapes = document.getElementById('m5-layer-shapes');
+            const dims = document.getElementById('m5-layer-dimensions');
+            guides.innerHTML = ''; shapes.innerHTML = ''; dims.innerHTML = '';
+
+            const addTag = (x, y, text, color = '#1e293b') => {
+                const w = Math.max(66, String(text).length * 13 + 22);
+                dims.innerHTML += `
+                    <g transform="translate(${x}, ${y})">
+                        <rect x="${-w / 2}" y="-16" width="${w}" height="32" rx="9" fill="#ffffff" stroke="${color}" stroke-width="2.5"/>
+                        <text x="0" y="6" text-anchor="middle" font-size="15" font-weight="900" fill="${color}">${text}</text>
+                    </g>
+                `;
+            };
+
+            const unit = 36;
+            if (q.kind === 'l_shape') {
+                const wPx = q.W * unit, hPx = q.H * unit;
+                const cwPx = q.cw * unit, chPx = q.ch * unit;
+                const sx = 400 - wPx / 2, sy = 195 - hPx / 2;
+                // L-shape polygon (cutout at top-right)
+                const pts = `${sx},${sy} ${sx + wPx - cwPx},${sy} ${sx + wPx - cwPx},${sy + chPx} ${sx + wPx},${sy + chPx} ${sx + wPx},${sy + hPx} ${sx},${sy + hPx}`;
+                shapes.innerHTML += `<polygon points="${pts}" fill="rgba(58, 134, 255, 0.35)" stroke="#1d4ed8" stroke-width="4"/>`;
+                // Dashed outline of the cutout corner
+                guides.innerHTML += `<polyline points="${sx + wPx - cwPx},${sy} ${sx + wPx},${sy} ${sx + wPx},${sy + chPx}" fill="none" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+                addTag(sx - 48, sy + hPx / 2, `ຕັ້ງ ${q.H}cm`, '#1d4ed8');
+                addTag(sx + wPx / 2, sy + hPx + 26, `ນອນ ${q.W}cm`, '#1d4ed8');
+                addTag(sx + wPx - cwPx / 2, sy - 22, `ນອນສ່ວນແຫວ່ງ ${q.cw}cm`, '#e11d48');
+                addTag(sx + wPx + 58, sy + chPx / 2, `ຕັ້ງສ່ວນແຫວ່ງ ${q.ch}cm`, '#e11d48');
+            } else if (q.kind === 'parallelogram') {
+                const bPx = q.base * unit, hPx = q.height * unit, skew = 50;
+                const sx = 400 - (bPx + skew) / 2, sy = 190 - hPx / 2;
+                shapes.innerHTML += `<polygon points="${sx + skew},${sy} ${sx + skew + bPx},${sy} ${sx + bPx},${sy + hPx} ${sx},${sy + hPx}" fill="rgba(6, 182, 212, 0.35)" stroke="#0e7490" stroke-width="4"/>`;
+                guides.innerHTML += `<line x1="${sx + skew}" y1="${sy}" x2="${sx + skew}" y2="${sy + hPx}" stroke="#e11d48" stroke-width="3" stroke-dasharray="6,4"/>`;
+                addTag(sx + bPx / 2, sy + hPx + 26, `ພື້ນ ${q.base}cm`, '#0e7490');
+                addTag(sx + skew - 42, sy + hPx / 2, `ສູງ ${q.height}cm`, '#e11d48');
+            } else if (q.kind === 'triangle') {
+                const bPx = q.base * unit, hPx = q.height * unit;
+                const sx = 400 - bPx / 2, sy = 190 - hPx / 2;
+                shapes.innerHTML += `<polygon points="${sx},${sy + hPx} ${sx + bPx * 0.35},${sy} ${sx + bPx},${sy + hPx}" fill="rgba(244, 63, 94, 0.35)" stroke="#be123c" stroke-width="4"/>`;
+                guides.innerHTML += `<line x1="${sx + bPx * 0.35}" y1="${sy}" x2="${sx + bPx * 0.35}" y2="${sy + hPx}" stroke="#1e293b" stroke-width="3" stroke-dasharray="6,4"/>`;
+                addTag(sx + bPx / 2, sy + hPx + 26, `ພື້ນ ${q.base}cm`, '#be123c');
+                addTag(sx + bPx * 0.35 - 46, sy + hPx / 2, `ສູງ ${q.height}cm`, '#1e293b');
+            } else if (q.kind === 'trapezoid') {
+                const tPx = q.top * unit, bPx = q.bot * unit, hPx = q.height * unit;
+                const sx = 400 - bPx / 2, sy = 190 - hPx / 2, off = (bPx - tPx) / 2;
+                shapes.innerHTML += `<polygon points="${sx},${sy + hPx} ${sx + off},${sy} ${sx + off + tPx},${sy} ${sx + bPx},${sy + hPx}" fill="rgba(139, 92, 246, 0.35)" stroke="#6d28d9" stroke-width="4"/>`;
+                guides.innerHTML += `<line x1="${sx + off}" y1="${sy}" x2="${sx + off}" y2="${sy + hPx}" stroke="#d97706" stroke-width="3" stroke-dasharray="6,4"/>`;
+                addTag(400, sy - 22, `ພື້ນເທິງ ${q.top}cm`, '#6d28d9');
+                addTag(400, sy + hPx + 26, `ພື້ນລຸ່ມ ${q.bot}cm`, '#6d28d9');
+                addTag(sx + off - 45, sy + hPx / 2, `ສູງ ${q.height}cm`, '#d97706');
+            } else if (q.kind === 'rhombus') {
+                const wPx = q.d1 * 34, hPx = q.d2 * 34;
+                shapes.innerHTML += `<polygon points="400,${190 - hPx / 2} ${400 + wPx / 2},190 400,${190 + hPx / 2} ${400 - wPx / 2},190" fill="rgba(249, 115, 22, 0.35)" stroke="#c2410c" stroke-width="4"/>`;
+                guides.innerHTML += `<line x1="${400 - wPx / 2}" y1="190" x2="${400 + wPx / 2}" y2="190" stroke="#1e293b" stroke-width="2.5" stroke-dasharray="5,4"/><line x1="400" y1="${190 - hPx / 2}" x2="400" y2="${190 + hPx / 2}" stroke="#1e293b" stroke-width="2.5" stroke-dasharray="5,4"/>`;
+                addTag(400, 190 - hPx / 2 - 22, `ເສັ້ນທະແຍງມຸມນອນ ${q.d1}cm`, '#c2410c');
+                addTag(400 + wPx / 2 + 62, 190, `ເສັ້ນທະແຍງມຸມຕັ້ງ ${q.d2}cm`, '#c2410c');
+            } else if (q.kind === 'circle') {
+                const R = 105;
+                shapes.innerHTML += `<circle cx="400" cy="195" r="${R}" fill="rgba(16, 185, 129, 0.35)" stroke="#047857" stroke-width="4"/><line x1="400" y1="195" x2="${400 + R}" y2="195" stroke="#e11d48" stroke-width="4"/>`;
+                addTag(400 + R / 2, 170, `ລັດສະໝີ ${q.r}cm`, '#e11d48');
+            }
+        }
+
+        function m5RenderFormulaSlots(q) {
+            const container = document.getElementById('m5-formula-slots');
+            container.innerHTML = '';
+            q.formula.forEach((item, idx) => {
+                if (item.type === 'op') {
+                    const span = document.createElement('span');
+                    span.className = 'text-slate-800 px-0.5';
+                    span.textContent = item.text;
+                    container.appendChild(span);
+                } else {
+                    const btn = document.createElement('button');
+                    const isActive = idx === m5State.activeSlotIdx;
+                    const val = m5State.slotValues[idx];
+                    btn.className = `min-w-[56px] h-11 px-2 rounded-xl border-3 border-slate-800 bg-white font-black text-lg sm:text-xl flex items-center justify-center transition-all ${isActive ? 'slot-active' : ''}`;
+                    btn.textContent = val !== '' ? val : '?';
+                    if (val === '') btn.style.color = '#94a3b8';
+                    btn.onclick = () => { sfx.pop(); m5State.activeSlotIdx = idx; m5RenderFormulaSlots(q); };
+                    container.appendChild(btn);
+                }
+            });
+        }
+
+        function m5HandleNumpadInput(val) {
+            if (navState.tier !== 'play' || navState.unitId !== 5) return;
+            const q = m5State.questions[m5State.qIdx];
+            const idx = m5State.activeSlotIdx;
+            if (idx === -1 || q.formula[idx].type !== 'slot') return;
+            const cur = m5State.slotValues[idx] || '';
+            if (val === '.' && cur.includes('.')) return;
+            if (cur.length >= 6) return;
+            m5State.slotValues[idx] = cur + val;
+            sfx.pop();
+            m5RenderFormulaSlots(q);
+        }
+
+        function m5HandleBackspace() {
+            const q = m5State.questions[m5State.qIdx];
+            const idx = m5State.activeSlotIdx;
+            if (idx === -1) return;
+            m5State.slotValues[idx] = (m5State.slotValues[idx] || '').slice(0, -1);
+            sfx.pop();
+            m5RenderFormulaSlots(q);
+        }
+
+        // Commutative-Law Aware Validation (Vertical × Horizontal == Horizontal × Vertical!)
+        function m5ValidateAnswer() {
+            const q = m5State.questions[m5State.qIdx];
+            const panel = document.getElementById('m5-formula-panel');
+
+            const isCorrect = (() => {
+                const slotIndices = [];
+                q.formula.forEach((item, idx) => { if (item.type === 'slot') slotIndices.push(idx); });
+                for (const idx of slotIndices) {
+                    const raw = m5State.slotValues[idx];
+                    if (raw === '' || raw === null || isNaN(parseFloat(raw))) return false;
+                }
+
+                const handled = new Set();
+                if (q.commutePairs) {
+                    for (const [iA, iB] of q.commutePairs) {
+                        const uA = parseFloat(m5State.slotValues[iA]);
+                        const uB = parseFloat(m5State.slotValues[iB]);
+                        const eA = q.formula[iA].answer;
+                        const eB = q.formula[iB].answer;
+                        const direct = Math.abs(uA - eA) < 0.01 && Math.abs(uB - eB) < 0.01;
+                        const swapped = Math.abs(uA - eB) < 0.01 && Math.abs(uB - eA) < 0.01;
+                        if (!direct && !swapped) return false;
+                        handled.add(iA);
+                        handled.add(iB);
+                    }
+                }
+
+                for (const idx of slotIndices) {
+                    if (handled.has(idx)) continue;
+                    const uVal = parseFloat(m5State.slotValues[idx]);
+                    if (Math.abs(uVal - q.formula[idx].answer) >= 0.01) return false;
+                }
+                return true;
+            })();
+
+            sendPlayLog({
+                unitName: "単元5: ຮູບເລຂາຄະນິດ ແລະ ການນຳໃຊ້ເນື້ອທີ່",
+                stageName: m5State.stageCfg ? m5State.stageCfg.title : q.kind,
+                questionText: `${q.kind} (正解面積: ${q.area}㎠)`,
+                isCorrect: isCorrect
+            });
+
+            if (isCorrect) {
+                sfx.correct();
+                document.querySelectorAll('#m5-formula-slots button').forEach(b => b.classList.add('slot-correct'));
+                setTimeout(() => {
+                    m5State.qIdx++;
+                    if (m5State.qIdx >= m5State.questions.length) {
+                        triggerStageClear(navState.unitId, navState.stageId, navState.levelId, 3, "ຮູບເລຂາຄະນິດ ແລະ ການນຳໃຊ້ເນື້ອທີ່ 全10問 クリア！\n公式を使いこなしてバッチリだね！");
+                    } else {
+                        m5LoadQuestion();
+                    }
+                }, 400);
+            } else {
+                sfx.wrong();
+                panel.classList.remove('animate-shake'); void panel.offsetWidth; panel.classList.add('animate-shake');
+            }
+        }
+
+        function m5ShowHint() {
+            sfx.pop();
+            const q = m5State.questions[m5State.qIdx];
+            showGlobalFeedback({
+                icon: "📐",
+                title: "面積のຄຳໃບ້",
+                message: `${q.cue}\nເອົາຕົວເລກຄວາມຍາວໃນຮູບມາແທນໃສ່ສູດແລ້ວຄິດໄລ່!\n(ຄຳຕອບເນື້ອທີ່ແມ່ນ «${q.area} ㎠»!)`
+            });
+        }
+
+        document.querySelectorAll('.m5-num-btn').forEach(btn => {
+            btn.addEventListener('click', () => m5HandleNumpadInput(btn.dataset.val));
+        });
+        document.getElementById('m5-btn-backspace').addEventListener('click', m5HandleBackspace);
+        document.getElementById('m5-btn-check').addEventListener('click', m5ValidateAnswer);
+        document.getElementById('m5-btn-reset').addEventListener('click', () => { sfx.pop(); m5LoadQuestion(); });
+        document.getElementById('m5-btn-grimoire').addEventListener('click', () => {
+            sfx.pop();
+            const m = document.getElementById('m5-grimoire-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        });
+        document.getElementById('m5-btn-close-grimoire').addEventListener('click', () => {
+            const m = document.getElementById('m5-grimoire-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        });
+
+        /* ================================================================= */
+        /* 10. KEYBOARD SHORTCUTS & GLOBAL FEEDBACK / ADMIN                  */
+        /* ================================================================= */
+        document.addEventListener('keydown', (e) => {
+            if (navState.tier !== 'play') return;
+            if (navState.unitId === 3 && e.key >= '0' && e.key <= '9') {
+                m3hHandleDigitInput(parseInt(e.key, 10));
+            } else if (navState.unitId === 4 && m4aState.mode === 'measure') {
+                if (e.key >= '0' && e.key <= '9') m4aPressNum(e.key);
+                else if (e.key === 'Backspace') m4aBackspace();
+                else if (e.key === 'Enter') m4aValidateMeasure();
+            } else if (navState.unitId === 5) {
+                if ((e.key >= '0' && e.key <= '9') || e.key === '.') m5HandleNumpadInput(e.key);
+                else if (e.key === 'Backspace') m5HandleBackspace();
+                else if (e.key === 'Enter') m5ValidateAnswer();
+            }
+        });
+
+        let globalFeedbackCallback = null;
+        function showGlobalFeedback({ icon = "💡", title = "ຄຳໃບ້", message = "", btnText = "ເຂົ້າໃຈແລ້ວ!", isError = false, onClose = null }) {
+            globalFeedbackCallback = onClose;
+            document.getElementById('feedback-modal-icon').textContent = icon;
+            document.getElementById('feedback-modal-title').textContent = title;
+            document.getElementById('feedback-modal-msg').textContent = message;
+            const btn = document.getElementById('feedback-modal-btn');
+            btn.textContent = btnText;
+            const card = document.getElementById('feedback-modal-card');
+            card.className = `bg-white rounded-3xl p-6 max-w-md w-full text-center space-y-4 shadow-2xl border-4 ${isError ? 'border-rose-300' : 'border-amber-300'} animate-pop-in`;
+            btn.className = `w-full ${isError ? 'bg-rose-500 hover:bg-rose-600' : 'bg-amber-500 hover:bg-amber-600'} text-white font-black py-3 rounded-2xl shadow-md text-base`;
+            document.getElementById('modal-global-feedback').classList.remove('hidden');
+        }
+
+        function closeGlobalFeedback() {
+            document.getElementById('modal-global-feedback').classList.add('hidden');
+            if (typeof globalFeedbackCallback === 'function') {
+                const cb = globalFeedbackCallback;
+                globalFeedbackCallback = null;
+                cb();
+            }
+        }
+
+        function openAdminModal() {
+            document.getElementById('modal-admin').classList.remove('hidden');
+            document.getElementById('admin-pass-input').value = '';
+        }
+        function closeAdminModal() { document.getElementById('modal-admin').classList.add('hidden'); }
+        function checkAdminPassword() {
+            if (document.getElementById('admin-pass-input').value === '1234') {
+                document.getElementById('admin-pass-container').classList.add('hidden');
+                document.getElementById('admin-controls').classList.remove('hidden');
+            } else {
+                showGlobalFeedback({ icon: "❌", title: "ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ", message: "ລະຫັດຜ່ານຜິດ!", isError: true });
+            }
+        }
+        function unlockAllProgress() {
+            getAllSequentialLevels().forEach(x => { progressData.stars[levelKey(x.u, x.s, x.l)] = 3; });
+            saveProgress();
+            closeAdminModal();
+            setScreenTier(navState.tier, navState.unitId, navState.stageId, navState.levelId);
+            showGlobalFeedback({ icon: "⭐", title: "ມອບດາວຄົບທັງ 5 ບົດແລ້ວ!", message: "ໄດ້ມອບ 3 ດາວໃຫ້ທຸກດ່ານໃນທັງ 5 ບົດແລ້ວ!" });
+        }
+        function resetAllProgress() {
+            progressData = { stars: {} };
+            saveProgress();
+            closeAdminModal();
+            setScreenTier('home');
+            showGlobalFeedback({ icon: "🔄", title: "ລ້າງຂໍ້ມູນສຳເລັດ", message: "ໄດ້ລ້າງບັນທຶກການຮຽນແລ້ວ." });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const nameInput = document.getElementById('player-name-input');
+            if (nameInput && !currentUserId.startsWith('guest_')) {
+                nameInput.value = currentUserId;
+            }
+            setScreenTier('home');
+        });
+    </script>
+</body>
+</html>
